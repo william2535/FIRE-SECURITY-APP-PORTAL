@@ -1,0 +1,108 @@
+/* Shared header controls for Home, Tutorials, Community and What's new. */
+.has-community-nav .site-header .portal-header-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.site-header .portal-header-actions .portal-view-switch {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.site-header .portal-header-actions #portal-update,
+.site-header .portal-header-actions #portal-list-view {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  flex: 0 0 44px;
+  order: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #62e5ba !important;
+  position: relative;
+  isolation: isolate;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.site-header .portal-header-actions #portal-update::before,
+.site-header .portal-header-actions #portal-list-view::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: center / contain no-repeat;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.site-header .portal-header-actions #portal-update::before {
+  background-image: url("889886DD-92AD-4493-9C69-F99472491A50.png");
+}
+
+.site-header .portal-header-actions #portal-list-view::before {
+  background-image: url("97BA9931-316A-4334-82A7-8BD94C0A4412.png");
+}
+
+.site-header .portal-header-actions #portal-update > span,
+.site-header .portal-header-actions #portal-list-view > svg,
+.site-header .portal-header-actions #portal-list-view > span {
+  opacity: 0 !important;
+}
+
+.site-header .portal-header-actions #portal-update span:last-child {
+  display: none !important;
+}
+
+.site-header .portal-header-actions #portal-update:hover,
+.site-header .portal-header-actions #portal-update:active,
+.site-header .portal-header-actions #portal-update:focus,
+.site-header .portal-header-actions #portal-list-view:hover,
+.site-header .portal-header-actions #portal-list-view:active,
+.site-header .portal-header-actions #portal-list-view:focus {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.site-header .portal-header-actions #portal-update:focus-visible,
+.site-header .portal-header-actions #portal-list-view:focus-visible {
+  outline: 2px solid #45d9b0 !important;
+  outline-offset: 2px;
+}
+
+@keyframes hubRefreshSwirl {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.site-header .portal-header-actions #portal-update[aria-busy="true"]::before {
+  animation: hubRefreshSwirl .6s cubic-bezier(.35,.05,.25,1) both;
+  transform-origin: center;
+}
+
+@media (max-width: 1024px) {
+  .has-tutorials-nav.has-community-nav .site-header .portal-header-actions {
+    order: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header .portal-header-actions #portal-update[aria-busy="true"]::before {
+    animation: none;
+  }
+}
