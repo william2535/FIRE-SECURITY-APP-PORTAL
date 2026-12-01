@@ -1,4 +1,12 @@
 /* Shared header controls for Home, Tutorials, Community and What's new. */
+html {
+  scrollbar-gutter: stable;
+}
+
+.has-community-nav .site-header {
+  line-height: 1.5;
+}
+
 .has-community-nav .site-header .portal-header-actions {
   display: flex;
   flex-wrap: nowrap;
