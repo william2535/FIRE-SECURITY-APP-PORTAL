@@ -7,25 +7,22 @@ html {
   line-height: 1.5;
 }
 
-/* Decorative dividers sit in the existing gaps without moving the tabs. */
-.has-community-nav .site-header .portal-navigation {
-  --portal-divider-offset: -8.5px;
-}
-
+/* The shared script centres decorative dividers in the actual gaps. */
 .has-community-nav .site-header .portal-navigation > a {
   position: relative;
 }
 
 .has-community-nav .site-header .portal-navigation > a + a::before {
   content: "";
+  display: var(--portal-divider-display, none);
   position: absolute;
-  inset-inline-start: var(--portal-divider-offset);
+  left: var(--portal-divider-offset, 0px);
   top: 50%;
   width: 1px;
-  height: 10px;
+  height: 12px;
   border-radius: 1px;
-  background: rgba(146, 196, 185, .32);
-  transform: translateY(-50%);
+  background: rgba(146, 196, 185, .65);
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
@@ -126,24 +123,8 @@ html {
 }
 
 @media (max-width: 1024px) {
-  .has-community-nav .site-header .portal-navigation {
-    --portal-divider-offset: -6.5px;
-  }
-
   .has-tutorials-nav.has-community-nav .site-header .portal-header-actions {
     order: 2;
-  }
-}
-
-@media (max-width: 720px) {
-  .has-community-nav .site-header .portal-navigation {
-    --portal-divider-offset: -3.5px;
-  }
-}
-
-@media (max-width: 360px) {
-  .has-community-nav .site-header .portal-navigation > a:nth-child(3)::before {
-    content: none;
   }
 }
 

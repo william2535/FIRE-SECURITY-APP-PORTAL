@@ -13,6 +13,46 @@
     });
   }
 
+  // Keep each divider halfway between neighbouring labels without moving links.
+  const navigation = document.querySelector('.site-header .portal-navigation');
+  if (navigation) {
+    const links = Array.from(navigation.children).filter(element => element.tagName === 'A');
+
+    function positionDividers() {
+      const boxes = links.map(link => link.getBoundingClientRect());
+      links.forEach((link, index) => {
+        if (!index) return;
+        const previous = boxes[index - 1];
+        const current = boxes[index];
+        const gap = current.left - previous.right;
+        const show = Math.abs(current.top - previous.top) < 1 && gap >= 0;
+        link.style.setProperty('--portal-divider-display', show ? 'block' : 'none');
+        if (show) link.style.setProperty('--portal-divider-offset', `${-gap / 2}px`);
+      });
+    }
+
+    let dividerFramePending = false;
+    function scheduleDividers() {
+      if (dividerFramePending) return;
+      dividerFramePending = true;
+      requestAnimationFrame(() => {
+        dividerFramePending = false;
+        positionDividers();
+      });
+    }
+
+    positionDividers();
+    if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(scheduleDividers);
+      observer.observe(navigation);
+      links.forEach(link => observer.observe(link));
+    }
+    window.addEventListener('resize', scheduleDividers);
+    window.addEventListener('pageshow', scheduleDividers);
+    window.addEventListener('load', scheduleDividers);
+    if (document.fonts) document.fonts.ready.then(scheduleDividers);
+  }
+
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (refresh) {
