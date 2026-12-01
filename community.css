@@ -253,6 +253,30 @@
   line-height: 1.5;
 }
 
+.community-submissions {
+  align-items: flex-start;
+}
+
+.community-submissions > div {
+  min-width: 0;
+}
+
+.community-submit {
+  max-width: 100%;
+  margin-top: 16px;
+  padding: 11px 18px;
+  border-color: #3b6a61;
+  background: transparent;
+  color: #a4e5d6;
+  font-size: 16px;
+}
+
+.community-submit:hover {
+  border-color: #8ee3d3;
+  background: #0a211b;
+  color: #c8faed;
+}
+
 .community-developer {
   align-items: flex-start;
   border-style: solid;
