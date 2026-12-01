@@ -47,6 +47,27 @@
   border-radius: 3px;
 }
 
+/* Keep refresh and information together on the top row. */
+.has-community-nav .site-header .portal-header-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.has-community-nav .site-header .portal-header-actions #portal-update {
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 44px !important;
+  flex: 0 0 44px;
+  order: 0;
+}
+
+.has-community-nav .site-header .portal-header-actions #portal-update span:last-child {
+  display: none !important;
+}
+
 @media (max-width: 1024px) {
   .has-tutorials-nav.has-community-nav .site-header .header-inner {
     flex-wrap: wrap;
@@ -60,8 +81,7 @@
     min-width: 0;
   }
 
-  .has-tutorials-nav.has-community-nav .site-header .portal-update,
-  .has-tutorials-nav.has-community-nav .site-header .portal-view-switch {
+  .has-tutorials-nav.has-community-nav .site-header .portal-header-actions {
     order: 2;
     flex-shrink: 0;
   }
