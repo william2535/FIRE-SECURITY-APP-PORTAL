@@ -6,7 +6,7 @@
   const returnLink = document.getElementById('guided-return');
   const tasks = window.TutorialTasks;
   const apps = {
-    'zone-sketch': {name: 'Zone Sketch', icon: 'assets/tutorials/zone-sketch-icon.webp', url: 'https://william2535.github.io/ZoneSketch-Unstable/'},
+    'zone-sketch': {name: 'Zone Sketch', icon: 'assets/tutorials/zone-sketch-icon.webp', url: 'https://william2535.github.io/FIRE-ZONE-PLAN-APP/'},
     jobs: {name: 'Jobs', icon: 'assets/jobs-authentic.webp', url: 'https://william2535.github.io/Jobs/'},
     findr: {name: 'FINDR', icon: 'assets/tutorials/findr-icon.png', url: 'https://william2535.github.io/Findr/app/'}
   };

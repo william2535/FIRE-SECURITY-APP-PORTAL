@@ -1,6 +1,283 @@
 window.TutorialTasks = window.TutorialTasks || {};
 window.TutorialTasks['zone-sketch'] = [
   {
+    "id": "dec4-scale-windows",
+    "title": "Calibrate a floor and add snap-in windows",
+    "group": "New · 4 December browser update",
+    "goal": "Give one floor a real scale, verify it, and snap a window to a traced wall.",
+    "reference": "dec4-ref-scale-windows",
+    "steps": [
+      {
+        "id": "1-step",
+        "title": "Open two-point calibration",
+        "instruction": "Open the floor in a practice project. Tap ⋯ beside Fit, then Calibrate · 2 points.",
+        "check": "The plan asks for the first end of a known distance."
+      },
+      {
+        "id": "2-step",
+        "title": "Set and verify the scale",
+        "instruction": "Tap both ends of a real measured span, enter the distance in metres, and choose Save scale. Open ⋯ → Measure distance and check a different known span.",
+        "check": "The second measurement agrees with your known dimension. Scale is saved per floor."
+      },
+      {
+        "id": "3-step",
+        "title": "Snap a window to a wall",
+        "instruction": "In the layout, choose Objects → Window. In Site Survey you can also use ⋯ → Add window. Tap near a drawn wall.",
+        "check": "The window snaps to the wall and follows its direction. Trace image-only walls first."
+      },
+      {
+        "id": "4-step",
+        "title": "Make space on a phone",
+        "instruction": "In Site Survey, close the top menu when not needed; use More for the extra editing tools.",
+        "check": "The plan stays in view with the main survey actions still at the bottom."
+      }
+    ]
+  },
+  {
+    "id": "dec4-fire-quick-place",
+    "title": "Quick Place smoke or heat detectors",
+    "group": "New · 4 December browser update",
+    "goal": "Preview a layout in a clear, rectangular room and add the detectors as proposals.",
+    "reference": "dec4-ref-fire-quick-place",
+    "steps": [
+      {
+        "id": "1-step",
+        "title": "Pick the detector",
+        "instruction": "On a calibrated Fire floor, open Survey mode → Add device → Quick Place detectors. Choose point smoke or heat.",
+        "check": "The tool shows the matching coverage radius."
+      },
+      {
+        "id": "2-step",
+        "title": "Drag one room at a time",
+        "instruction": "Drag from one inside corner to the opposite corner in a clear, unobstructed flat-ceiling room. Release to preview.",
+        "check": "A green rectangle shows evenly spaced proposed points and their radius guides. The app does not add anything yet.",
+        "image": {
+          "src": "assets/tutorials/zone-sketch-dec-4/01-Fire-Quick-Place-preview.webp",
+          "alt": "Fire Survey showing a green rectangle with six proposed smoke detectors and dashed radius previews.",
+          "caption": "Quick Place previews the grid before anything is added."
+        }
+      },
+      {
+        "id": "3-step",
+        "title": "Add or redraw",
+        "instruction": "Choose Add detectors to keep the grid, Redraw to try again, or Cancel to leave the plan unchanged.",
+        "check": "The devices are saved as Proposed. One Undo removes the batch. A traced internal boundary or a detector already in your selection blocks the batch."
+      },
+      {
+        "id": "4-step",
+        "title": "Review the actual design",
+        "instruction": "Review the draft against the applicable standard and site conditions before using it. Check detector suitability, ceiling geometry and obstructions, mounting and clearances separately.",
+        "check": "The preview is a planning aid, not an installation or compliance check."
+      }
+    ]
+  },
+  {
+    "id": "dec4-fire-coverage",
+    "title": "Read the green Fire coverage guides",
+    "group": "New · 4 December browser update",
+    "goal": "Turn on the on-screen guides and check how they interact with traced walls and the clean survey view.",
+    "reference": "dec4-ref-fire-coverage",
+    "steps": [
+      {
+        "id": "1-step",
+        "title": "Turn on the guide you need",
+        "instruction": "In Fire Site Survey use ⋯ beside Fit → Detector radius guides, or open Project → Coverage. Turn on Smoke 7.5 m or Heat 5.3 m.",
+        "check": "The bright green areas merge and do not display in Zone Plan mode.",
+        "image": {
+          "src": "assets/tutorials/zone-sketch-dec-4/02-Fire-green-coverage.webp",
+          "alt": "Fire Survey showing the green coverage fill and detector symbols without status badges.",
+          "caption": "The guide fill merges and stops at traced room boundaries."
+        }
+      },
+      {
+        "id": "2-step",
+        "title": "Trace room boundaries",
+        "instruction": "Trace walls shown in any imported image. Draw doors, windows and shutters where relevant.",
+        "check": "The guides stop at drawn room boundaries. Pixels in an imported image are not treated as walls."
+      },
+      {
+        "id": "3-step",
+        "title": "Find the status letters only when needed",
+        "instruction": "If you want the letters back, use Project → Maps & As-Fits → Show status badges on Fire survey drawing. For proposed detector guides, leave Installed only off in Coverage.",
+        "check": "The display can be clean without changing your saved statuses, filters or exports."
+      },
+      {
+        "id": "4-step",
+        "title": "Run a separate layout screen",
+        "instruction": "In Project → Coverage, enable the optional Fire screen and mark a room. Fill in the requested room details only if you can confirm they apply.",
+        "check": "Potential gaps and items that need review remain separate from the visual radius guides. This is not a system compliance verdict."
+      }
+    ]
+  },
+  {
+    "id": "dec4-cctv-coverage",
+    "title": "Aim a camera and find CCTV blind spots",
+    "group": "New · 4 December browser update",
+    "goal": "Adjust one camera’s drawn view, then check an area and one specific target.",
+    "reference": "dec4-ref-cctv-coverage",
+    "steps": [
+      {
+        "id": "1-step",
+        "title": "Place and aim a camera",
+        "instruction": "In a CCTV project use Building Plan for walls, then Survey mode → Add device for cameras. Calibrate the floor and set a realistic reach in the camera Properties.",
+        "check": "The drawn field of view is visible and stops at traced walls."
+      },
+      {
+        "id": "2-step",
+        "title": "Drag the grips",
+        "instruction": "Select the camera in Site Survey. Drag the centre grip to aim or resize the view, or drag one blue corner to change just that corner.",
+        "check": "The other corner stays put when you drag one corner."
+      },
+      {
+        "id": "3-step",
+        "title": "Check a marked area",
+        "instruction": "Go to Project → Coverage → Check blind spots. Tap opposite corners of a small area, give it a name and save it. Use Show on plan, or tap Check blind spots again.",
+        "check": "Amber diamonds mark wall-blocked samples. Red crosses mark samples outside the drawn views.",
+        "image": {
+          "src": "assets/tutorials/zone-sketch-dec-4/04-CCTV-blind-spot-check.webp",
+          "alt": "CCTV plan displaying amber diamonds behind traced walls and red crosses beyond modelled camera views.",
+          "caption": "Amber diamonds: wall-blocked. Red crosses: outside modelled views."
+        }
+      },
+      {
+        "id": "4-step",
+        "title": "Check a point and its image detail",
+        "instruction": "In Coverage choose Check a target on the plan and tap a gate or doorway. Expand a camera result for recording width and image detail; use the mounting and framing controls if useful.",
+        "check": "You can see which drawn views reach the target and review estimated image detail and framing. Verify real lighting, view and footage onsite."
+      }
+    ]
+  },
+  {
+    "id": "dec4-cctv-network",
+    "title": "Link CCTV equipment and trace the As-Fit",
+    "group": "New · 4 December browser update",
+    "goal": "Keep planned connections separate from the installed cable routes you draw.",
+    "reference": "dec4-ref-cctv-network",
+    "steps": [
+      {
+        "id": "1-step",
+        "title": "Use the right mode",
+        "instruction": "Use Building Plan for the layout. Use Survey mode → Add device to place cameras, NVRs, switches and any camera posts.",
+        "check": "All CCTV equipment placement is in Site Survey. A post is not a network endpoint."
+      },
+      {
+        "id": "2-step",
+        "title": "Link the devices",
+        "instruction": "Open Network Builder. Drag from a camera grip to a recorder or PoE switch, then link the switch to the recorder. You can also tap two devices.",
+        "check": "The camera shows which recorder it reaches on this floor. That is a planned connection, not proof it is recording.",
+        "image": {
+          "src": "assets/tutorials/zone-sketch-dec-4/03-CCTV-network-builder.webp",
+          "alt": "Network Builder showing three cameras linked directly or through a PoE switch to the sample NVR.",
+          "caption": "Logical links show which recorder the cameras can reach; cable routes are drawn later."
+        }
+      },
+      {
+        "id": "3-step",
+        "title": "Trace the physical runs",
+        "instruction": "Use Next: As-Fit or Project → CCTV As-Fit. Pick one saved link and trace its cable between the named endpoints. Repeat for each run.",
+        "check": "Runs can cross without joining. The logical connections stay separate from their cable geometry."
+      },
+      {
+        "id": "4-step",
+        "title": "Preview or export",
+        "instruction": "Finish the As-Fit, then tap a run to highlight it. Check for any untraced links before exporting.",
+        "check": "The highlighted cable is easier to follow, and the export shows the traced runs without the temporary selection."
+      }
+    ]
+  },
+  {
+    "id": "dec4-security-asfit",
+    "title": "Draw and highlight Security cable runs",
+    "group": "New · 4 December browser update",
+    "goal": "Draw an independent run to each device and inspect completed runs over the floor plan.",
+    "reference": "dec4-ref-security-asfit",
+    "steps": [
+      {
+        "id": "1-step",
+        "title": "Place the controller and devices",
+        "instruction": "Create a Security project. Place your panel or expander and field devices in Survey mode before opening As-fit mode.",
+        "check": "The builder lists individual device runs, without asking you to create a Fire zone or loop."
+      },
+      {
+        "id": "2-step",
+        "title": "Trace two independent runs",
+        "instruction": "Select a device run. Trace from its controller to the device and keep the completed route. Repeat with a run that crosses it.",
+        "check": "Crossing is allowed without joining the two cables."
+      },
+      {
+        "id": "3-step",
+        "title": "Review one run over the building",
+        "instruction": "Finish As-Fit. Tap a completed cable, or select it under Highlight run. Tap blank space to clear the highlight.",
+        "check": "Other runs fade on screen. An imported plan remains visible in the preview if its background is shown; the selection does not alter the export.",
+        "image": {
+          "src": "assets/tutorials/zone-sketch-dec-4/05-Security-As-Fit-highlight.webp",
+          "alt": "Security As-Fit highlighting one cable run in red while the crossing cable is faded behind it.",
+          "caption": "Tap a completed cable to isolate it over the imported test plan."
+        }
+      }
+    ]
+  },
+  {
+    "id": "dec4-spec-quote",
+    "title": "Build a specification and quote",
+    "group": "New · 4 December browser update",
+    "goal": "Use the drawing data as a starting point and review it before pricing or issue.",
+    "reference": "dec4-ref-spec-quote",
+    "steps": [
+      {
+        "id": "1-step",
+        "title": "Write the scope",
+        "instruction": "Open Project → Project Pack → Specification. Enter the scope, exclusions and notes. Save or export a draft when ready.",
+        "check": "The specification combines your notes with drawing details."
+      },
+      {
+        "id": "2-step",
+        "title": "Add quantities",
+        "instruction": "Open Quote and choose Add survey quantities. Check counts and measured cable lengths, then add labour or any missing items yourself.",
+        "check": "Measured routes can seed quantities; an unmeasured run may be omitted. Check each floor, and review any already-entered quantity after recalibrating."
+      },
+      {
+        "id": "3-step",
+        "title": "Enter customer rates",
+        "instruction": "Enter rates in GBP and check the subtotal and any unpriced lines. Review the totals excluding VAT before exporting.",
+        "check": "You can save a draft or preserve an accepted quote as a fixed revision."
+      }
+    ]
+  },
+  {
+    "id": "dec4-issue-to-jobs",
+    "title": "Issue an As-Fit and hand it to Jobs",
+    "group": "New · 4 December browser update",
+    "goal": "Use the same fixed revision for review, export and the editable Jobs handoff.",
+    "reference": "dec4-ref-issue-to-jobs",
+    "steps": [
+      {
+        "id": "1-step",
+        "title": "Compare against the approved design",
+        "instruction": "Open Project → Project Pack → As-Fit. Save the approved design as a baseline when appropriate; review the working changes against it.",
+        "check": "The approved baseline is separate from your working drawing."
+      },
+      {
+        "id": "2-step",
+        "title": "Issue a reviewed revision",
+        "instruction": "Use Project → Maps & As-Fits to review the equipment records. Enter the issuer, revision and issue note, then select Issue As-Fit snapshot.",
+        "check": "The issue is fixed. Issuing the drawing does not verify equipment or sign off the work."
+      },
+      {
+        "id": "3-step",
+        "title": "Export and open in Jobs",
+        "instruction": "Back in Project Pack, select the issued revision once and use Jobs / certificates to export the editable handoff. In Jobs use Sites → Import Zone Sketch, or Plan → Import in a job.",
+        "check": "The As-Fit and Jobs sections use the same selected issue. Keep the editable file as well as any PDF."
+      },
+      {
+        "id": "4-step",
+        "title": "Check the assets and job form",
+        "instruction": "Review which assets belong to the visit, including proposed or removed items that may still be in the drawing. Choose the job type in Jobs and review its form.",
+        "check": "The app does not fill in test results or sign anything for you."
+      }
+    ]
+  },
+  {
     "id": "create-practice-project",
     "title": "Create a practice project",
     "group": "Get started",
