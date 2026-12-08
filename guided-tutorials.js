@@ -6,9 +6,9 @@
   const returnLink = document.getElementById('guided-return');
   const tasks = window.TutorialTasks;
   const apps = {
-    'zone-sketch': {name: 'Zone Sketch', icon: 'assets/tutorials/zone-sketch-icon.webp', url: 'https://william2535.github.io/FIRE-ZONE-PLAN-APP/'},
-    jobs: {name: 'Jobs', icon: 'assets/jobs-authentic.webp', url: 'https://william2535.github.io/Jobs/'},
-    findr: {name: 'FINDR', icon: 'assets/tutorials/findr-icon.png', url: 'https://william2535.github.io/Findr/app/'}
+    'zone-sketch': {name: 'Zone Sketch', icon: 'assets/tutorials/zone-sketch-icon.webp', url: 'https://william2535.github.io/apps/zone-sketch/'},
+    jobs: {name: 'Jobs', icon: 'assets/jobs-authentic.webp', url: 'https://william2535.github.io/apps/jobs/'},
+    findr: {name: 'FINDR', icon: 'assets/tutorials/findr-icon.png', url: 'https://william2535.github.io/apps/findr/app/'}
   };
   // If a data script fails to load, keep the complete reference available.
   if (!root || !reference || !tasks || Object.keys(apps).some(app => !Array.isArray(tasks[app]) || !tasks[app].length)) return;
