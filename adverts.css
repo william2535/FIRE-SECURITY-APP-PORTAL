@@ -1,4 +1,4 @@
-/* Each product uses its original logo asset, vector lettering and live links.
+/* Each product uses its original logo asset, in-app lettering and live links.
    All three adverts use the same scale, relative to the width of the individual card. */
 #apps .showcase {
   display:grid;
@@ -168,7 +168,25 @@
     color:transparent;
   }
 }
-[data-app="jobs"] .word {width:34cqi}
+/* Preserve the live app header typography at the scale of each card. */
+#findr-title .word, #jobs-title .word {
+  width:fit-content;
+  white-space:nowrap;
+  text-shadow:none;
+}
+#findr-title .word {
+  font:900 16cqi/.9 Arial,Helvetica,sans-serif;
+  color:#ffda3d;
+  letter-spacing:-.05882353em; /* -2px at the app's 34px header size */
+}
+@media (max-width:600px) {
+  #findr-title .word { letter-spacing:-.0625em } /* -2px at 32px */
+}
+#jobs-title .word {
+  font:750 15cqi/1.125 Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:-.035em;
+  color:#fff;
+}
 .app-tile::before {
   content:"";
   z-index:-1;
