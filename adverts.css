@@ -146,7 +146,28 @@
   overflow:visible;
   color:var(--ink);
 }
-[data-app="zone-sketch"] .word {width:30cqi}
+/* Use the same type and colour treatment as the Zone Sketch Projects heading. */
+#zone-sketch-title .word {
+  width:fit-content;
+  font:950 8.65cqi/1.1 system-ui,-apple-system,Roboto,sans-serif;
+  letter-spacing:-.035em;
+  color:#e7f5ff;
+  text-shadow:0 0 20px #00c2ff26;
+}
+#zone-sketch-title .word span {
+  display:block;
+  width:fit-content;
+  color:#9bff3f;
+  text-shadow:0 0 20px #9bff3f26;
+}
+@supports ((background-clip:text) or (-webkit-background-clip:text)) {
+  #zone-sketch-title .word span {
+    background:linear-gradient(180deg,#c8ff93,#9bff3f 60%,#75dc26);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+}
 [data-app="jobs"] .word {width:34cqi}
 .app-tile::before {
   content:"";
