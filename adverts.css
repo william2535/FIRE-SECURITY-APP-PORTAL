@@ -1,0 +1,249 @@
+/* Each product uses its original logo asset, vector lettering and live links.
+   All three adverts use the same scale, relative to the width of the individual card. */
+#apps .showcase {
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0,1fr));
+  gap:clamp(14px,1.6vw,24px);
+}
+#apps .product {
+  --ink:rgb(var(--tone));
+  min-width:0;
+  container-type:inline-size;
+}
+.product[data-app="zone-sketch"] { --tone:178 255 75 }
+.product[data-app="findr"] { --tone:255 211 33 }
+.product[data-app="jobs"] { --tone:92 207 255 }
+.campaign {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  overflow:clip;
+  border-radius:clamp(18px,5.6cqi,28px);
+  color:white;
+  background:#08090a;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:0 3.5cqi 3.5cqi;
+  box-shadow:0 9px 26px #0004;
+}
+.campaign::after {
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  box-shadow:inset 0 0 0 1px #ffffff24;
+}
+.campaign .still {
+  position:absolute;
+  z-index:-2;
+  top:0;
+  left:7%;
+  width:108%;
+  max-width:none;
+  height:auto;
+  mask-image:linear-gradient(90deg,transparent,#000 26%);
+  transition:transform .7s cubic-bezier(.2,.7,.2,1);
+}
+/* Use the official logo image on every face. Lighting lives behind the artwork. */
+.campaign::before {
+  content:"";
+  position:absolute;
+  z-index:-2;
+  inset:0;
+  background:
+    radial-gradient(ellipse 54% 78% at 92% 0%,rgb(var(--tone) / .17), transparent),
+    radial-gradient(ellipse 35% 55% at 64% 57%,rgb(var(--edge) / .14),transparent),
+    linear-gradient(138deg,#141516 0%,#070809 47%,#0c0e10 100%);
+}
+[data-app="zone-sketch"] { --edge:37 187 222 }
+[data-app="findr"] { --edge:246 163 22 }
+[data-app="jobs"] { --edge:11 106 255 }
+.emblem {
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  mask-image:linear-gradient(#000 59%,transparent 96%);
+}
+.emblem::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:radial-gradient(circle,#fff4 .55px,transparent .86px);
+  background-size:3cqi 3cqi;
+  mask-image:linear-gradient(90deg,transparent 23%,#0009 85%);
+}
+.platform {
+  position:absolute;
+  left:59%;
+  top:4.6cqi;
+  width:31.5%;
+  aspect-ratio:1;
+  border-radius:24%;
+  transform:perspective(104cqi) rotateX(17deg) rotateY(-19deg) rotateZ(13deg);
+  transition:transform .6s cubic-bezier(.22,.7,.22,1);
+}
+.platform::before,.platform::after {
+  position:absolute;
+  content:"";
+  border-radius:24%;
+  inset:-17%;
+  z-index:-1;
+  background:linear-gradient(160deg,#ffffff03,#02030685),
+    linear-gradient(50deg,rgb(var(--edge) / .16),transparent 48%,rgb(var(--tone) / .16)),#0a0b0de6;
+  box-shadow:
+    inset 0 1px #ffffff27,
+    inset 1px 0 rgb(var(--edge) / .6),
+    inset -1px 0 rgb(var(--tone) / .78),
+    0 1.3cqi 2cqi #000a;
+}
+.platform::before { inset:-37%; opacity:.58 }
+.app-tile {
+  position:relative;
+  isolation:isolate;
+  width:100%;
+  height:100%;
+  display:grid;
+  place-items:center;
+  border-radius:inherit;
+  background:linear-gradient(154deg,#212324,#030405 58%,#101212);
+  box-shadow:
+    0 0 0 .24cqi #ffffff45,
+    -.5cqi .4cqi .14cqi #28292a,
+    -1cqi 1.3cqi .3cqi #08090a,
+    -1.5cqi 3cqi 4cqi #000d,
+    1cqi -1cqi 5cqi rgb(var(--tone) / .25),
+    -1cqi 1cqi 4cqi rgb(var(--edge) / .36);
+}
+.app-tile::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  box-shadow:inset .2cqi .25cqi .3cqi #ffffff65,inset -.15cqi -.1cqi .2cqi #ffffff32;
+}
+.app-tile .product-mark { width:96%;height:auto;position:absolute }
+[data-app="findr"] .product-mark {width:100%;border-radius:24%}
+[data-app="jobs"] .product-mark { width:61%;mix-blend-mode:screen }
+.campaign-copy {
+  padding:6cqi 0 4.7cqi 3cqi;
+  text-shadow:0 2px 12px #0008;
+}
+.campaign h2 {
+  display:flex;
+  align-items:center;
+  margin:0;
+  height:17cqi;
+  line-height:1;
+}
+.campaign .word {
+  display:block;
+  width:38cqi;
+  height:auto;
+  overflow:visible;
+  color:var(--ink);
+}
+[data-app="zone-sketch"] .word {width:30cqi}
+[data-app="jobs"] .word {width:34cqi}
+.app-tile::before {
+  content:"";
+  z-index:-1;
+  position:absolute;
+  inset:-.35cqi;
+  border-radius:inherit;
+  background:linear-gradient(135deg,#fafafaaa,transparent 20% 71%,#ffffff94) border-box;
+  padding:.4cqi;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+}
+.campaign-copy p {
+  margin:4.1cqi 0 0;
+  color:#f0f1f4;
+  font:500 clamp(13px,4cqi,21px)/1.32 system-ui,sans-serif;
+  letter-spacing:-.021em;
+}
+.launch {
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  border:1px solid #ffffff2d;
+  border-radius:3.8cqi;
+  background:linear-gradient(120deg,#ffffff0d,transparent 43%,rgb(var(--tone) / .14)),#101215ad;
+  backdrop-filter:blur(16px) saturate(150%);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);
+  box-shadow:inset 0 1px #ffffff13,0 3px 9px #0003;
+}
+.launch::after {
+  content:"";
+  position:absolute;
+  inset:18% auto 18% 50%;
+  width:1px;
+  background:#fff3;
+  pointer-events:none;
+}
+.launch a {
+  min-height:max(53px,15.5cqi);
+  color:white;
+  text-decoration:none;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font:650 clamp(11.5px,3.72cqi,19px)/1.22 system-ui,sans-serif;
+  letter-spacing:-.025em;
+  padding:5px;
+  transition:background-color .2s;
+  border-radius:3.8cqi 0 0 3.8cqi;
+  -webkit-tap-highlight-color:transparent;
+}
+.launch a:focus-visible { outline:2px solid var(--ink); outline-offset:2px }
+.launch a:active { background-color:rgb(var(--tone) / .19) }
+.play-test {gap:2cqi}
+.play-test svg { width:7.3cqi;flex:none }
+.play-test small { display:block; color:#cfd2d7; font-size:.85em; font-weight:500; margin-bottom:.45cqi }
+.launch .browser-build {
+  flex-direction:column;
+  align-items:flex-start;
+  border-radius:0 3.8cqi 3.8cqi 0;
+  gap:.75cqi;
+  color:var(--ink);
+  padding-left:3.5cqi;
+  padding-right:6.4cqi;
+}
+.browser-build svg:first-child { height:4.5cqi;color:#fff }
+.launch-arrow { position:absolute; right:2.3cqi; width:4.4cqi;transition:transform .2s }
+@media(hover:hover) {
+  .launch a:hover { background-color:#ffffff14 }
+  .browser-build:hover .launch-arrow { transform:translate(1px,-1px) }
+  .campaign:hover .platform {transform:perspective(104cqi) rotateX(10deg) rotateY(-10deg) rotateZ(6deg) translateY(-.7cqi)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .campaign:hover .platform,.browser-build:hover .launch-arrow { transform:none }
+  .platform,.launch a,.launch-arrow {transition:none}
+}
+#apps:not(.portal-list-mode) .product-info {display:none}
+#apps.portal-list-mode .showcase {grid-template-columns:1fr;gap:32px}
+#apps.portal-list-mode .product { display:grid;grid-template-columns:43% 1fr;align-items:start;gap:30px }
+#apps.portal-list-mode .campaign { container-type:inline-size; padding:0 3.5% 3.5%; border-radius:22px }
+.product-info { font-size:15px;line-height:1.6;color:#c8ced6 }
+.product-info h3 {color:var(--ink);font-size:14px;margin:0;letter-spacing:.07em}
+.product-info p {margin:10px 0}
+.product-features {display:flex;gap:6px;flex-wrap:wrap}
+.product-features span {background:#fff1;padding:4px 10px;border-radius:7px;font-size:13px}
+.product-info strong {color:white}
+.product-note {font-size:14px}
+.product-note a {text-decoration:underline;color:var(--ink)}
+@media(max-width:1023px){
+  #apps .showcase {grid-template-columns:1fr; max-width:590px;margin-inline:auto}
+  #apps.portal-list-mode .product {grid-template-columns:1fr; gap:18px}
+}
+
+@container (max-width:320px) {
+  .launch a {padding-inline:2px; font-size:clamp(11px,3.76cqi,12px)}
+  .launch .browser-build { padding-inline:3cqi 1cqi }
+  .launch-arrow {top:18%;right:3.5cqi;width:4cqi}
+  .play-test {gap:1.2cqi}
+  .play-test svg {width:6.6cqi}
+}
