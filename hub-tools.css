@@ -1,0 +1,175 @@
+/* Resource links follow the width and spacing of the app adverts. */
+.hub-tools {
+  --gap:clamp(14px,1.6vw,24px);
+  margin-block:var(--gap) 22px;
+  display:grid;
+  gap:var(--gap);
+  align-items:start;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  font-family:system-ui,-apple-system,sans-serif;
+  --aqua:103 211 255;
+  --mint:104 255 186;
+}
+.hub-tools #archives {--hue:var(--aqua);--rim:31 133 255}
+.hub-tools #install-overview {--hue:var(--mint);--rim:13 220 157;min-width:0}
+.hub-tools summary {display:grid;list-style:none;cursor:pointer}
+.hub-tools summary::-webkit-details-marker {display:none}
+.hub-tools :is(a,summary) { -webkit-tap-highlight-color:transparent }
+.hub-tools :is(a,summary):focus-visible { outline:2px solid rgb(var(--hue));outline-offset:3px }
+.hub-action {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:grid;
+  min-width:0;
+  align-items:center;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  column-gap:clamp(14px,3.6vw,20px);
+  padding:clamp(15px,4vw,22px) clamp(16px,4.4vw,24px);
+  border-radius:clamp(18px,5.6vw,25px);
+  color:white;
+  background:radial-gradient(ellipse 44% 185% at 0% 120%,rgb(var(--rim)/.2),transparent),
+    linear-gradient(117deg,#141618,#090a0c 59%,rgb(var(--hue)/.09)),#090a0c;
+  box-shadow:inset 0 0 0 1px #ffffff23,inset 0 1px #ffffff0a;
+  scroll-margin-top:40px;
+  transition:box-shadow .2s,transform .2s;
+}
+.hub-action::after {
+  position:absolute;
+  content:"";
+  z-index:-1;
+  inset:0;
+  background:radial-gradient(circle,rgb(var(--hue)/.17) .7px,transparent 1px) 50% / 11px 11px;
+  mask-image:linear-gradient(90deg,transparent 54%,#000);
+}
+.hub-icon {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:clamp(48px,13vw,62px);
+  aspect-ratio:1;
+  border-radius:25%;
+  background:linear-gradient(145deg,rgb(var(--hue)/.17),transparent 54%),#060b0e;
+  box-shadow:inset 0 0 0 1px rgb(var(--hue)/.36),inset 0 1px 1px #fff4,
+    inset 0 -4px 10px rgb(var(--rim)/.13),0 3px 6px #0007,0 0 22px rgb(var(--rim)/.14);
+}
+.hub-icon svg { width:68%;filter:drop-shadow(0 1px 5px rgb(var(--rim)/.24)) }
+.hub-caption, .setup-method summary span {display:grid;gap:4px;min-width:0}
+.hub-caption strong {
+  font-weight:720;
+  font-size:clamp(20px,5.3vw,26px);
+  letter-spacing:-.045em;
+  line-height:1.1;
+}
+.hub-caption span {
+  font-size:clamp(12px,3.4vw,15px);
+  font-weight:450;
+  line-height:1.35;
+  letter-spacing:-.015em;
+  color:#c0c6cf;
+}
+.hub-caption b { font-weight:700;color:rgb(var(--hue));margin-inline:.1em }
+.hub-pointer,.setup-share {
+  width:22px;
+  fill:none;
+  color:rgb(var(--hue));
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:transform .26s ease;
+}
+.hub-tools details[open] > summary > .hub-pointer {transform:rotate(180deg)}
+.hub-tools details[open] > .hub-action {
+  box-shadow:inset 0 0 0 1px rgb(var(--mint)/.45),inset 0 0 28px rgb(var(--rim)/.04);
+}
+.hub-tools .setup-options {
+  margin:12px 0 0 calc(-100% - var(--gap));
+  padding-inline:clamp(16px,4vw,26px);
+  background:linear-gradient(155deg,#12181a,#0a0b0d 35%);
+  box-shadow:inset 0 0 0 1px #fff2;
+  border-radius:20px;
+}
+.setup-method + .setup-method { border-top:1px solid #ffffff1f }
+.setup-method > summary {
+  grid-template-columns:30px minmax(0,1fr) 19px;
+  align-items:center;
+  gap:14px;
+  padding:16px 2px;
+  color:#f5f6f7;
+}
+.setup-method summary span {gap:3px}
+.setup-method summary strong {font-size:17px;line-height:1.2;letter-spacing:-.03em}
+.setup-method summary small {color:#acb8c2;font-size:13px;line-height:1.35}
+.setup-method .hub-pointer {width:18px;color:#aeb9c0}
+.setup-method[open] .hub-pointer {color:rgb(var(--mint))}
+.setup-body {
+  font-size:15px;
+  line-height:1.5;
+  letter-spacing:-.01em;
+  color:#c9d1d7;
+  max-width:760px;
+  margin:0 auto;
+  padding:4px 0 20px;
+}
+.setup-body p {margin:4px 0 0}
+.setup-body strong {color:white;font-weight:650}
+.setup-body ol {list-style:none;counter-reset:stage;display:grid;gap:16px;margin:0;padding:0}
+.setup-body li {counter-increment:stage;position:relative;padding-left:33px}
+.setup-body li::before {
+  content:counter(stage);position:absolute;left:0;top:0;display:grid;place-items:center;
+  width:23px;height:23px;border-radius:50%;font-size:13px;font-weight:650;
+  color:rgb(var(--mint));background:rgb(var(--mint)/.1);
+}
+.setup-apps {display:grid;gap:7px;margin-top:12px}
+.setup-apps a,.setup-link,.setup-note a {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-height:46px;
+  font-size:14px;
+  font-weight:600;
+  letter-spacing:-.02em;
+}
+.setup-apps a,.setup-link {
+  background:#ffffff09;
+  border-radius:12px;
+  box-shadow:inset 0 0 0 1px #ffffff1c;
+  padding:7px 12px;
+  color:#fff;
+}
+.setup-apps img {object-fit:contain;border-radius:5px}
+.setup-apps a span,.setup-link span {margin-left:auto;font-size:13px;color:rgb(var(--mint))}
+.setup-apps a:first-child span {color:#b2ff4b}
+.setup-apps a:nth-child(2) span {color:#ffd321}
+.setup-apps a:last-child span {color:#5ccfff}
+.setup-link {margin-top:10px;color:rgb(var(--mint));background:rgb(var(--mint)/.07)}
+.setup-note {margin-top:18px;padding-top:16px;border-top:1px solid #ffffff1c}
+.setup-note a {color:rgb(var(--aqua))}
+.setup-share {vertical-align:middle;width:18px}
+.setup-body ol+p {margin-top:16px;font-size:13px;color:#acb8c2}
+@media(max-width:1023px) {
+  .hub-tools {grid-template-columns:minmax(0,1fr);max-width:590px}
+  .hub-tools .setup-options {margin-left:0}
+}
+@media(max-width:359px) {
+  .hub-action {padding:14px 12px;gap:10px}
+  .hub-icon {width:42px}
+  .hub-caption strong {font-size:18px}
+  .setup-method > summary {gap:9px}
+  .setup-body {font-size:14px}
+  .setup-apps a,.setup-link {gap:6px;padding:7px 9px;font-size:13px}
+}
+@media(hover:hover) {
+  .hub-action:hover {box-shadow:inset 0 0 0 1px rgb(var(--hue)/.45)}
+  #archives:hover .hub-pointer {transform:translate(2px,-2px)}
+  .setup-method summary:hover strong {color:rgb(var(--mint))}
+  .setup-body a:hover {background:#ffffff12}
+}
+.hub-action:active {transform:scale(.986)}
+@media(prefers-reduced-motion:reduce) {
+  .hub-action,.hub-pointer {transition:none}
+  .hub-action:active,#archives:hover .hub-pointer {transform:none}
+}
+.setup-out {width:1em;height:1em;vertical-align:-.12em;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.setup-apps a span {white-space:nowrap}
