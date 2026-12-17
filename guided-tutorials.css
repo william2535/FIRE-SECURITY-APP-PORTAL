@@ -455,3 +455,24 @@
     scroll-margin-top: 4px;
   }
 }
+
+/* Full-length community guides are a separate, pinned catalogue above the app picker. */
+#tutorial-walkthroughs { box-sizing: border-box; width: min(1040px, 100%); margin: 0 auto; padding: 26px 0 0; scroll-margin-top: calc(var(--tutorial-header-height, 80px) + 16px); color: #f1f7fb; }
+#tutorial-walkthroughs[hidden] { display: none !important; }
+#tutorial-walkthroughs h2 { margin: 0 0 6px; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; }
+#tutorial-walkthroughs p { margin: 0 0 12px; color: #bdcdd8; }
+#tutorial-walkthroughs .tutorial-eyebrow { color: #b0f270; }
+#tutorial-walkthroughs .tutorial-walkthrough-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin: 14px 0 0; }
+#tutorial-walkthroughs .tutorial-walkthrough-card { display: grid; grid-template-columns: minmax(84px, 31%) minmax(0, 1fr); align-items: start; gap: 12px; padding: 12px; border: 1px solid #345163; border-radius: 14px; background: #10212e; text-decoration: none; color: #f1f7fb; }
+#tutorial-walkthroughs .tutorial-walkthrough-card:hover { border-color: #70d9f2; }
+#tutorial-walkthroughs .tutorial-walkthrough-card:focus-visible { outline: 3px solid #b0f270; outline-offset: 3px; }
+#tutorial-walkthroughs img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 7px; }
+#tutorial-walkthroughs strong, #tutorial-walkthroughs small { display: block; line-height: 1.3; }
+#tutorial-walkthroughs small { margin: 3px 0; color: #d1e5ed; }
+#tutorial-walkthroughs span { font-size: 14px; color: #bdcdd8; line-height: 1.4; }
+@media (max-width: 600px) { #tutorial-walkthroughs { padding: 18px 12px 0; } }
+@media print { #tutorial-walkthroughs { display: none !important; } }
+
+#guided-tutorials .film-load-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 12px; }
+#guided-tutorials .film-load-controls .film-load-status { margin: 0; color: #bdcdd8; font-size: 14px; }
+#guided-tutorials .film-load-controls button:disabled { opacity: .65; cursor: wait; }

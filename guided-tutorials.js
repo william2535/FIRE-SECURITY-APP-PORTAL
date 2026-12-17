@@ -3,6 +3,7 @@
   'use strict';
   const root = document.getElementById('guided-tutorials');
   const reference = document.getElementById('tutorial-reference');
+  const walkthroughs = document.getElementById('tutorial-walkthroughs');
   const returnLink = document.getElementById('guided-return');
   const tasks = window.TutorialTasks;
   const apps = {
@@ -15,14 +16,16 @@
 
   // The reference links are the catalogue. Without JS, each opens its MP4 directly.
   const pageTitle = document.title;
-  const films = [...reference.querySelectorAll('.tutorial-films a')].map(anchor => {
+  let releaseFilm = () => {};
+  const films = [...document.querySelectorAll('#tutorial-walkthroughs .tutorial-films a, #tutorial-reference .tutorial-films a')].map(anchor => {
     const [, app, , slug] = anchor.id.split('/');
-    const src = anchor.getAttribute('href');
+    const src = anchor.dataset.src || anchor.getAttribute('href');
     const href = '#' + anchor.id;
     anchor.removeAttribute('id');
     anchor.href = href;
     return {
-      app, slug, href, src, poster: src.replace(/\.mp4(?=[?#]|$)/, '.webp'),
+      app, slug, href, src, pinned: !!anchor.closest('#tutorial-walkthroughs'), poster: src.replace(/\.mp4(?=[?#]|$)/, '.webp'),
+      parts: Number(anchor.dataset.parts || 0), bytes: Number(anchor.dataset.bytes || 0),
       ratio: anchor.dataset.ratio || '16 / 9',
       title: anchor.querySelector('strong').textContent,
       duration: anchor.querySelector('small').textContent,
@@ -30,6 +33,8 @@
     };
   });
   const chapters = {
+    'findr-community-guide': [[0,"Meet your field kit"],[43.667,"Find the exact panel"],[83.833,"Browse panel picture packs"],[125.833,"Search the full manual archive"],[167.75,"Save, import and manage PDFs"],[211.667,"Identify devices and accessories"],[252.083,"Look up wiring pictures"],[293.417,"Find a menu without guessing"],[336,"Start a Panel Pal"],[377.5,"Ask, check and keep the evidence"],[422.667,"Work through a guided fault"],[463,"Build a fault visit record"],[504.833,"Import a panel schedule"],[549.25,"Choose the right emulator"],[590.167,"Walk a model with hints"],[631.417,"Open the wider test bench"],[675.833,"Make an editable keypad"],[716.917,"Choose a fictional virtual site"],[760.583,"Build a cause and effect practice site"],[803.75,"Build a matrix in Panel Lab"],[845.75,"Practise loop diagnostics"],[885.667,"Log a loop on a visit"],[927,"Start a training course"],[968.5,"Practise reading evidence"],[1009.583,"Import and share practice"],[1051.417,"Run a short quiz"],[1090.167,"Try a mock or a full paper"],[1130,"Open the toolbox"],[1171.917,"Check battery capacity"],[1213.333,"Estimate voltage drop and resistance"],[1253.5,"Read resistor bands"],[1297.333,"Size CCTV storage and network loads"],[1341.917,"Find the other site calculators"],[1383.5,"Get the app ready for offline work"],[1428.583,"Adjust the app and keep your work"],[1473,"Your first full practice run"]],
+    'jobs-community-guide': [[0,"Start on site"],[15.5,"Import the practice file"],[57.458,"Calendar and call-outs"],[108.542,"Desktop navigation"],[124.5,"Find a saved visit"],[168.875,"Sites and defaults"],[214.458,"Notes and checklists"],[266.875,"Tasks and materials"],[324.042,"Test from the plan"],[414.583,"Record a defect"],[455.167,"Draw a new floor"],[531.833,"Add equipment in bulk"],[557.208,"Maintenance forms"],[611.167,"Create a certificate"],[691.5,"Review, sign and export"],[739.583,"Clock in and out"],[793.25,"Complete a timesheet"],[845,"Return the day pack"],[893.708,"Toolbox and FINDR"],[935.833,"The office diary"],[994.5,"Assign a call-out"],[1032.333,"Build a job pack"],[1062.833,"Collect and return work"],[1097.292,"Confirm the handover"],[1135.5,"Check engineers’ hours"],[1190.958,"Settings and forms"],[1221.125,"Quote a repair"],[1288,"Price from a plan"],[1320.042,"Invoices and payments"],[1365.667,"Contracts and reports"],[1392.333,"Bring a property across"],[1426.542,"Add and pair an engineer"],[1473.5,"Install and back up"],[1527.667,"Create a starter file"],[1594.917,"Your first handover"]],
     office: [
       [4, 'Switch to Office'], [8, 'Add a property'], [20, 'Plan a visit'],
       [32, 'Book the visit'], [40, 'Tap the Jobs logo to go back'], [44, 'Choose the engineer'],
@@ -130,11 +135,11 @@
     }
     region.textContent = text;
   }
-  function focusHeading(node) {
+  function focusHeading(node, scrollTarget = root) {
     node.tabIndex = -1;
     requestAnimationFrame(() => {
       node.focus({preventScroll: true});
-      root.scrollIntoView({block: 'start', behavior: 'instant'});
+      scrollTarget.scrollIntoView({block: 'start', behavior: 'instant'});
     });
   }
   function appNav(app) {
@@ -173,7 +178,7 @@
     return card;
   }
   function filmPicker(app, catalog) {
-    const list = films.filter(film => film.app === app);
+    const list = films.filter(film => film.app === app && !film.pinned);
     if (!list.length) return () => 0;
     const picker = el('nav', 'film-picker');
     picker.setAttribute('aria-label', apps[app].name + ' video tutorials');
@@ -206,7 +211,7 @@
       return count;
     };
   }
-  function chapterList(video, steps) {
+  function chapterList(video, steps, prepare) {
     const menu = el('details', 'film-chapters');
     menu.append(el('summary', '', 'Jump to a step'));
     // On mobile the first tap may be the request that loads the media.
@@ -226,10 +231,14 @@
       jump.append(el('span', '', stamp), document.createTextNode(title));
       jump.addEventListener('click', () => {
         pending = time;
-        video.play().catch(error => {
-          if (error.name !== 'AbortError') announce('Press play to start the selected step.');
-        });
-        seek();
+        const play = () => {
+          video.play().catch(error => {
+            if (error.name !== 'AbortError') announce('Press play to start the selected step.');
+          });
+          seek();
+        };
+        if (prepare && !video.hasAttribute('src')) prepare().then(ready => { if (ready) play(); });
+        else play();
         menu.open = false;
         video.focus({preventScroll: true});
         video.scrollIntoView({block: 'center', behavior: 'instant'});
@@ -260,21 +269,84 @@
     video.playsInline = true;
     video.preload = 'none';
     video.poster = film.poster;
-    video.src = film.src;
+    if (!film.parts) video.src = film.src;
+    else video.controls = false;
     video.style.setProperty('--film-ratio', film.ratio);
     video.setAttribute('aria-labelledby', heading.id);
     video.setAttribute('aria-describedby', 'film-description');
     const description = el('figcaption', '', film.description);
     description.id = 'film-description';
-    const file = link('Open MP4', film.src);
+    const file = link(film.parts ? 'Download full MP4' : 'Open MP4', film.parts ? '#' : film.src);
     const tools = el('div', 'guided-player-links');
     tools.append(referenceLink(app), file);
-    video.addEventListener('error', () => {
-      announce('Video unavailable. Try opening the MP4 directly.');
-      file.textContent = 'Playback failed. Open MP4 directly';
-    });
+    let prepare;
     stage.append(video);
-    if (chapters[film.slug]) stage.append(chapterList(video, chapters[film.slug]));
+    if (film.parts) {
+      const controller = new AbortController();
+      const controls = el('div', 'film-load-controls');
+      const launch = button('Load and play · ' + Math.ceil(film.bytes / 1000000) + ' MB', 'load-full-video');
+      launch.className = 'guided-primary';
+      const status = el('p', 'film-load-status', 'The full video loads once, then you can jump to any chapter.');
+      status.setAttribute('role', 'status');
+      controls.append(launch, status);
+      stage.append(controls);
+      let loading = null;
+      let objectUrl = null;
+      file.hidden = true;
+      file.download = film.slug + '.mp4';
+      releaseFilm = () => {
+        controller.abort();
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+      };
+      prepare = () => {
+        if (objectUrl) return Promise.resolve(true);
+        if (loading) return loading;
+        launch.disabled = true;
+        status.textContent = 'Loading full video…';
+        let done = 0;
+        const prefix = film.src.replace(/\.mp4$/, '');
+        loading = Promise.all(Array.from({length: film.parts}, async (_, i) => {
+          const url = prefix + '/part-' + String(i).padStart(2, '0') + '.bin';
+          const response = await fetch(url, {signal: controller.signal});
+          if (!response.ok) throw new Error('Missing video part');
+          const chunk = await response.arrayBuffer();
+          const expected = Math.min(4500000, film.bytes - i * 4500000);
+          if (chunk.byteLength !== expected) throw new Error('Incomplete video part');
+          if (!controller.signal.aborted) status.textContent = 'Loading full video… ' + (++done) + ' of ' + film.parts + ' parts.';
+          return chunk;
+        })).then(chunks => {
+          if (controller.signal.aborted) return false;
+          objectUrl = URL.createObjectURL(new Blob(chunks, {type: 'video/mp4'}));
+          video.src = objectUrl;
+          video.preload = 'metadata';
+          video.controls = true;
+          file.href = objectUrl;
+          file.hidden = false;
+          launch.hidden = true;
+          status.textContent = 'Video ready. Use the player or jump to a chapter.';
+          return true;
+        }).catch(error => {
+          if (controller.signal.aborted) return false;
+          launch.disabled = false;
+          launch.textContent = 'Retry video';
+          status.textContent = 'The video could not load. Try again when you have a connection.';
+          return false;
+        }).finally(() => { loading = null; });
+        return loading;
+      };
+      launch.addEventListener('click', async () => {
+        if (await prepare()) video.play().catch(error => {
+          if (error.name !== 'AbortError') status.textContent = 'Video ready. Press play to begin.';
+        });
+      });
+      video.addEventListener('error', () => { status.textContent = 'This browser could not play the video. Try Download full MP4.'; });
+    } else {
+      video.addEventListener('error', () => {
+        announce('Video unavailable. Try opening the MP4 directly.');
+        file.textContent = 'Playback failed. Open MP4 directly';
+      });
+    }
+    if (chapters[film.slug]) stage.append(chapterList(video, chapters[film.slug], prepare));
     stage.append(description, tools);
     layout.append(stage);
     const others = films.filter(item => item.app === app && item !== film);
@@ -360,6 +432,7 @@
     input.addEventListener('input', () => {
       const query = input.value.trim().toLowerCase();
       let count = filterFilms(query);
+      if (query) count += films.filter(film => film.pinned && query.split(/\s+/).every(word => [film.title, film.description].join(' ').toLowerCase().includes(word))).length;
       if (communityPack) {
         const matchesPack = query.split(/\s+/).every(word => communityPack.textContent.toLowerCase().includes(word));
         communityPack.hidden = !matchesPack;
@@ -383,7 +456,7 @@
     utility.append(storageNote(), referenceLink(app));
     catalog.append(utility);
     root.append(catalog);
-    if (focus) focusHeading(heading);
+    if (focus) focusHeading(heading, walkthroughs || root);
   }
   function player(app, task, stepIndex, focus) {
     const record = progress(app, task);
@@ -502,10 +575,13 @@
   }
   function render(focus = false) {
     root.querySelector('video')?.pause();
+    releaseFilm();
+    releaseFilm = () => {};
     document.title = pageTitle;
     let hash;
     try { hash = decodeURIComponent(location.hash.slice(1)); } catch { hash = ''; }
     const guided = !hash || hash === 'tutorial-main' || hash.startsWith('learn/');
+    if (walkthroughs) walkthroughs.hidden = false;
     root.hidden = !guided;
     reference.hidden = guided;
     returnLink.hidden = guided;
@@ -522,8 +598,9 @@
     root.dataset.app = app;
     root.replaceChildren();
     const film = taskId === 'video' && films.find(item => item.app === requestedApp && item.slug === requestedStep);
-    if (film) return showFilm(film, focus);
     const task = tasks[app].find(item => item.id === taskId);
+    if (walkthroughs) walkthroughs.hidden = Boolean(film || task);
+    if (film) return showFilm(film, focus);
     if (!task) catalog(app, focus);
     else {
       const step = requestedStep === 'done' ? 'done' : /^\d+$/.test(requestedStep || '') ? Math.min(task.steps.length - 1, Math.max(0, Number(requestedStep) - 1)) : progress(app, task).cursor;
