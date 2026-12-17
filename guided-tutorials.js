@@ -316,6 +316,15 @@
     search.append(label, input);
     catalog.append(search);
     const filterFilms = filmPicker(app, catalog);
+    let communityPack = null;
+    if (app === 'jobs' && document.getElementById('jobs-community-pack')) {
+      communityPack = el('section', 'guided-resume');
+      communityPack.append(el('p', 'tutorial-eyebrow', 'PRACTICE DOWNLOAD'),
+        el('h2', '', 'Jobs Community Pack: From site to office'),
+        el('p', '', 'A fictional office loadout, chapter list, transcript and subtitles for practising a whole job handover.'),
+        link('Get the Community Pack', '#jobs-community-pack', 'guided-primary'));
+      catalog.append(communityPack);
+    }
     const categories = el('div', 'guided-categories');
     categories.id = 'guided-categories';
     const groups = [...new Set(tasks[app].map(task => task.group))];
@@ -351,6 +360,11 @@
     input.addEventListener('input', () => {
       const query = input.value.trim().toLowerCase();
       let count = filterFilms(query);
+      if (communityPack) {
+        const matchesPack = query.split(/\s+/).every(word => communityPack.textContent.toLowerCase().includes(word));
+        communityPack.hidden = !matchesPack;
+        if (matchesPack) count++;
+      }
       for (const group of groupNodes) {
         let matches = 0;
         for (const item of group.cards) {
