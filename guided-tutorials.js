@@ -13,6 +13,40 @@
   // If a data script fails to load, keep the complete reference available.
   if (!root || !reference || !tasks || Object.keys(apps).some(app => !Array.isArray(tasks[app]) || !tasks[app].length)) return;
 
+  // The reference links are the catalogue. Without JS, each opens its MP4 directly.
+  const pageTitle = document.title;
+  const films = [...reference.querySelectorAll('.tutorial-films a')].map(anchor => {
+    const [, app, , slug] = anchor.id.split('/');
+    const src = anchor.getAttribute('href');
+    const href = '#' + anchor.id;
+    anchor.removeAttribute('id');
+    anchor.href = href;
+    return {
+      app, slug, href, src, poster: src.replace(/\.mp4$/, '.webp'),
+      ratio: anchor.dataset.ratio || '16 / 9',
+      title: anchor.querySelector('strong').textContent,
+      duration: anchor.querySelector('small').textContent,
+      description: anchor.querySelector('span').textContent
+    };
+  });
+  const chapters = {
+    office: [
+      [4, 'Switch to Office'], [8, 'Add a property'], [20, 'Plan a visit'],
+      [32, 'Book the visit'], [40, 'Choose the engineer'], [44, 'Build a job pack'],
+      [52, 'Share or save'], [56, 'Import on the phone'], [60, 'Collect the pack']
+    ],
+    walkthrough: [
+      [0, 'Zone Sketch community update'], [8, 'Walk the office, cabin and warehouse'],
+      [14.75, 'Fit a call point and a ceiling detector'], [26, 'Check device positions in 3D'],
+      [30, 'Compare CCTV and PIR presets'], [38, 'Connect devices across rooms'],
+      [50, 'Edit a cable in first person'], [58, 'Clips, glands and containment'],
+      [68, 'Redraw a route on the as-fit plan'], [80, 'Move, lift, orbit and snap to tray'],
+      [96, '22 panels and keypads with FINDR'], [105, 'Test the intruder system'],
+      [108, 'Operate a Gent Vigilon'], [120, 'Fire drill with 23 occupants'],
+      [126, 'First-person evacuation and damage'], [136, 'Replay and results'], [144, 'Try Zone Sketch']
+    ]
+  };
+
   const storageKey = 'hub-tutorial-progress-v1';
   let state = {version: 1, tasks: {}, last: {}};
   let storageAvailable = true;
@@ -123,11 +157,140 @@
   function storageNote() {
     return el('p', 'guided-storage-note', storageAvailable ? 'Your tutorial progress saves on this device.' : 'Progress works here, but cannot be saved in this browser.');
   }
+  function filmCard(film) {
+    const card = link('', film.href, 'film-card');
+    const thumbnail = el('span', 'film-thumbnail');
+    const image = el('img');
+    image.loading = 'lazy';
+    image.src = film.poster;
+    image.alt = '';
+    thumbnail.append(image);
+    const caption = el('span');
+    caption.append(el('small', '', 'Video · ' + film.duration), el('strong', '', film.title));
+    card.append(thumbnail, caption);
+    return card;
+  }
+  function filmPicker(app, catalog) {
+    const list = films.filter(film => film.app === app);
+    if (!list.length) return () => 0;
+    const picker = el('nav', 'film-picker');
+    picker.setAttribute('aria-label', apps[app].name + ' video tutorials');
+    const cards = list.map(filmCard);
+    const more = button('', 'more-films');
+    const extras = el('div', 'film-grid');
+    extras.id = 'more-films';
+    extras.append(...cards.slice(1));
+    more.setAttribute('aria-controls', extras.id);
+    const expand = open => {
+      extras.hidden = !open;
+      more.setAttribute('aria-expanded', String(open));
+      more.textContent = open ? 'Show fewer videos' : (cards.length - 1) + ' more videos';
+    };
+    more.addEventListener('click', () => expand(extras.hidden));
+    picker.append(cards[0]);
+    if (cards.length > 1) picker.append(more, extras);
+    catalog.append(picker);
+    expand(false);
+    return query => {
+      const words = query.split(/\s+/);
+      cards.forEach((card, i) => {
+        const text = ['video', apps[app].name, list[i].title, list[i].description].join(' ').toLowerCase();
+        card.hidden = !words.every(word => text.includes(word));
+      });
+      const count = cards.filter(card => !card.hidden).length;
+      picker.hidden = !count;
+      more.hidden = !!query;
+      expand(!!query && cards.slice(1).some(card => !card.hidden));
+      return count;
+    };
+  }
+  function chapterList(video, steps) {
+    const menu = el('details', 'film-chapters');
+    menu.append(el('summary', '', 'Jump to a step'));
+    // On mobile the first tap may be the request that loads the media.
+    // Start playback within that gesture and seek when the browser is ready.
+    let pending = null;
+    const seek = () => {
+      if (pending === null || !video.readyState || (!video.seekable.length && video.readyState < 2)) return;
+      video.currentTime = pending;
+      pending = null;
+    };
+    video.addEventListener('loadedmetadata', seek);
+    video.addEventListener('canplay', seek);
+    for (const [time, title] of steps) {
+      const seconds = Math.round(time);
+      const stamp = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+      const jump = button('', 'chapter');
+      jump.append(el('span', '', stamp), document.createTextNode(title));
+      jump.addEventListener('click', () => {
+        pending = time;
+        video.play().catch(error => {
+          if (error.name !== 'AbortError') announce('Press play to start the selected step.');
+        });
+        seek();
+        menu.open = false;
+        video.focus({preventScroll: true});
+        video.scrollIntoView({block: 'center', behavior: 'instant'});
+      });
+      menu.append(jump);
+    }
+    return menu;
+  }
+  function showFilm(film, focus) {
+    const {app, title} = film;
+    const name = apps[app].name;
+    document.title = title + ' | Fire & Security App Hub';
+    const top = el('nav', 'guided-player-top');
+    top.setAttribute('aria-label', name + ' tutorial links');
+    const open = link('Open ' + name + ' ↗', apps[app].url);
+    open.target = '_blank';
+    open.rel = 'noopener noreferrer';
+    open.setAttribute('aria-label', 'Open ' + name + ' in a new tab');
+    top.append(link('← Tutorials', path(app)), open);
+    const heading = el('h1', '', title);
+    heading.id = 'film-title';
+    const header = el('header', 'guided-task-heading');
+    header.append(el('p', 'tutorial-eyebrow', name + ' / Video · ' + film.duration), heading);
+    const layout = el('div', 'film-layout');
+    const stage = el('figure', 'film-stage');
+    const video = el('video');
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = 'none';
+    video.poster = film.poster;
+    video.src = film.src;
+    video.style.setProperty('--film-ratio', film.ratio);
+    video.setAttribute('aria-labelledby', heading.id);
+    video.setAttribute('aria-describedby', 'film-description');
+    const description = el('figcaption', '', film.description);
+    description.id = 'film-description';
+    const file = link('Open MP4', film.src);
+    const tools = el('div', 'guided-player-links');
+    tools.append(referenceLink(app), file);
+    video.addEventListener('error', () => {
+      announce('Video unavailable. Try opening the MP4 directly.');
+      file.textContent = 'Playback failed. Open MP4 directly';
+    });
+    stage.append(video);
+    if (chapters[film.slug]) stage.append(chapterList(video, chapters[film.slug]));
+    stage.append(description, tools);
+    layout.append(stage);
+    const others = films.filter(item => item.app === app && item !== film);
+    if (others.length) {
+      const more = el('nav', 'film-related');
+      const label = 'More ' + name + ' videos';
+      more.setAttribute('aria-label', label);
+      more.append(el('h2', '', label), ...others.map(filmCard));
+      layout.append(more);
+    }
+    root.append(top, header, layout);
+    if (focus) focusHeading(heading);
+  }
   function catalog(app, focus) {
     const intro = el('header', 'guided-intro');
     intro.append(el('p', 'tutorial-eyebrow', 'APP HUB / GUIDED TUTORIALS'));
     const heading = el('h1', '', 'One small task at a time.');
-    intro.append(heading, el('p', '', 'Pick an app. Choose a task. Follow one step, then the next.'));
+    intro.append(heading, el('p', '', films.some(film => film.app === app) ? 'Watch a video or follow a guided task.' : 'Choose a task and follow the steps.'));
     root.append(intro, appNav(app));
     const catalog = el('div');
     catalog.id = 'guided-catalog';
@@ -150,6 +313,7 @@
     input.setAttribute('aria-controls', 'guided-categories');
     search.append(label, input);
     catalog.append(search);
+    const filterFilms = filmPicker(app, catalog);
     const categories = el('div', 'guided-categories');
     categories.id = 'guided-categories';
     const groups = [...new Set(tasks[app].map(task => task.group))];
@@ -178,13 +342,13 @@
     }
     const empty = el('div', 'guided-empty');
     empty.hidden = true;
-    empty.append(el('p', '', 'No matching tasks. Try a shorter word, or browse the categories below.'));
+    empty.append(el('p', '', 'No matches. Try a shorter word or clear the search.'));
     const clear = button('Clear search', 'clear-search');
     clear.addEventListener('click', () => { input.value = ''; input.dispatchEvent(new Event('input')); input.focus(); });
     empty.append(clear);
     input.addEventListener('input', () => {
       const query = input.value.trim().toLowerCase();
-      let count = 0;
+      let count = filterFilms(query);
       for (const group of groupNodes) {
         let matches = 0;
         for (const item of group.cards) {
@@ -196,7 +360,7 @@
         count += matches;
       }
       empty.hidden = count !== 0;
-      announce(query ? count + ' matching tasks' : 'All task categories shown');
+      announce(query ? count + (count === 1 ? ' result' : ' results') : 'All task categories shown');
     });
     catalog.append(categories, empty);
     const utility = el('div', 'guided-utility');
@@ -321,6 +485,8 @@
     box.append(links, el('p', 'guided-practice-note', 'Practise in the app, then tap Done here. These ticks only track your learning. Use a practice site or example data.'), storageNote());
   }
   function render(focus = false) {
+    root.querySelector('video')?.pause();
+    document.title = pageTitle;
     let hash;
     try { hash = decodeURIComponent(location.hash.slice(1)); } catch { hash = ''; }
     const guided = !hash || hash === 'tutorial-main' || hash.startsWith('learn/');
@@ -339,6 +505,8 @@
     const app = Object.hasOwn(apps, requestedApp) ? requestedApp : 'zone-sketch';
     root.dataset.app = app;
     root.replaceChildren();
+    const film = taskId === 'video' && films.find(item => item.app === requestedApp && item.slug === requestedStep);
+    if (film) return showFilm(film, focus);
     const task = tasks[app].find(item => item.id === taskId);
     if (!task) catalog(app, focus);
     else {

@@ -181,6 +181,127 @@
 #guided-tutorials .guided-task :is(small, .stepcount) { display: block; margin-top: auto; padding-top: 4px; color: #b8cbd8; font-size: 16px; }
 #guided-tutorials .guided-task-status { color: var(--guided-accent); font-size: 14px; font-weight: 750; }
 
+/* A single featured film stays near search. Only the player loads a video. */
+.tutorial-films { display: block; margin-top: 24px; color: #bdcdd8; font-size: 17px; font-weight: 400; }
+.tutorial-films a { display: block; padding-block: 12px; border-bottom: 1px solid #345163; scroll-margin-top: 100px; }
+.tutorial-films strong { color: #8ee5f4; text-decoration: underline; text-underline-offset: 3px; }
+.tutorial-films span { display: block; font-size: 16px; }
+.tutorial-films a:target { background: #173343; }
+#guided-tutorials .film-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+#guided-tutorials .film-picker > .film-card:only-child { grid-column: 1 / -1; }
+#guided-tutorials nav.guided-player-top { font-size: 16px; gap: 0 10px; }
+#guided-tutorials .film-grid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#guided-tutorials .film-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  height: 100%;
+  padding: 9px 14px 9px 9px;
+  font-size: 16px;
+  border: 1px solid var(--guided-border);
+  border-radius: 12px;
+  color: var(--guided-ink);
+  background: linear-gradient(105deg, #183748, #0d1c28);
+  line-height: 1.35;
+  text-decoration: none;
+}
+#guided-tutorials .film-card:hover { border-color: var(--guided-accent); }
+#guided-tutorials .film-picker > .film-card { font-size: clamp(16px, 2.1vw, 20px); }
+#guided-tutorials .film-card strong { display: block; }
+#guided-tutorials .film-card small {
+  display: block;
+  color: var(--guided-accent);
+  font-weight: 750;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: .07em;
+  margin-bottom: 4px;
+}
+#guided-tutorials .film-thumbnail {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  flex: 0 0 clamp(90px, 29%, 132px);
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #080f17;
+}
+#guided-tutorials .film-thumbnail > img,
+#guided-tutorials .film-thumbnail::before,
+#guided-tutorials .film-thumbnail::after { grid-area: 1 / 1; place-self: center; }
+#guided-tutorials .film-thumbnail > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#guided-tutorials .film-thumbnail::before {
+  content: '';
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #080f17de;
+  border: 1px solid #ffffffab;
+}
+#guided-tutorials .film-thumbnail::after {
+  content: '';
+  z-index: 1;
+  margin-left: 3px;
+  border: solid transparent;
+  border-width: 6px 0 6px 10px;
+  border-left-color: white;
+}
+#guided-tutorials .film-layout { display: flex; align-items: flex-start; gap: 24px; }
+#guided-tutorials .film-stage { flex: 1; min-width: 0; }
+#guided-tutorials .film-stage video {
+  display: block;
+  width: 100%;
+  max-width: calc(68vh * var(--film-ratio));
+  margin-inline: auto;
+  aspect-ratio: var(--film-ratio);
+  object-fit: contain;
+  border-radius: 12px;
+  background: #000;
+}
+#guided-tutorials .film-stage video:focus-visible { outline: 3px solid var(--guided-accent); outline-offset: 4px; }
+#guided-tutorials .film-stage figcaption { max-width: 70ch; margin: 16px 0 8px; }
+#guided-tutorials .film-chapters { margin-top: 12px; border: 1px solid var(--guided-border); border-radius: 10px; background: var(--guided-surface); }
+#guided-tutorials .film-chapters summary { padding: 11px 14px; color: var(--guided-accent); font-weight: 700; cursor: pointer; }
+#guided-tutorials .film-chapters button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  border: 0;
+  border-top: 1px solid var(--guided-border);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  font-weight: 500;
+}
+#guided-tutorials .film-chapters button:hover { background: #193344; }
+#guided-tutorials .film-chapters span { font-variant-numeric: tabular-nums; color: var(--guided-accent); }
+#guided-tutorials .film-related { flex: 0 0 32%; display: grid; gap: 10px; }
+#guided-tutorials .film-related h2 { font-size: 18px; margin-bottom: 4px; }
+#guided-tutorials .film-related .film-card { gap: 10px; padding: 8px; font-size: 15px; }
+@media (max-width: 890px) {
+  #guided-tutorials .film-layout { display: block; }
+  #guided-tutorials .film-related { margin-top: 16px; }
+}
+@media (max-width: 720px) {
+  #guided-tutorials .film-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #guided-tutorials .film-picker { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #guided-tutorials .film-card { gap: 10px; padding: 8px; }
+  #guided-tutorials .film-picker > button { min-height: 44px; padding-block: 8px; }
+}
+
 /* The player gives one action and one visible result at a time. */
 #guided-tutorials #guided-player, #guided-tutorials #guided-complete { width: min(800px, 100%); margin: 0 auto; }
 #guided-tutorials .guided-player-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 12px; }
@@ -325,5 +446,12 @@
 }
 
 @media print {
-  #guided-tutorials, .guided-reference-return { display: none !important; }
+  #guided-tutorials, .guided-reference-return, .tutorial-films { display: none !important; }
+}
+
+/* tutorials.js already reserves the sticky header in the root scroll padding. */
+@media screen {
+  .tutorial-page[style*="--tutorial-header-height"] :is(#guided-tutorials, .tutorial-guide, .tutorial-chapter) {
+    scroll-margin-top: 4px;
+  }
 }
