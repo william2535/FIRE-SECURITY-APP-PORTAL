@@ -38,13 +38,17 @@ const route = slug => '#learn/' + (slug === 'office' ? 'jobs' : 'zone-sketch') +
         const video = page.locator('video');
         await video.waitFor();
         await fits();
-        assert(await video.evaluate(v => v.paused && !v.autoplay && v.controls && v.playsInline && v.preload === 'none' && v.src.endsWith('.mp4')));
+        assert(await video.evaluate(v => v.paused && !v.autoplay && v.controls && v.playsInline && v.preload === 'none' && new URL(v.src).pathname.endsWith('.mp4')));
         await video.evaluate(v => {const poster = new Image(); poster.src = v.poster; return poster.decode();});
-        const step = {office: 56, walkthrough: 126}[slug];
+        const step = {office: 40, walkthrough: 126}[slug];
+        if (slug === 'office') {
+          assert.match(await page.locator('#film-description').innerText(), /Tap the Jobs logo/);
+          assert.match(await page.locator('.guided-task-heading').innerText(), /1:20/);
+        }
         if (step) {
           await tap(page.locator('.film-chapters summary'));
           await fits();
-          await tap(page.locator('.film-chapters button').filter({hasText: slug === 'office' ? 'Import on the phone' : 'First-person evacuation'}));
+          await tap(page.locator('.film-chapters button').filter({hasText: slug === 'office' ? 'Tap the Jobs logo to go back' : 'First-person evacuation'}));
         } else {
           await video.evaluate(v => {v.muted = true; return v.play();});
         }
@@ -53,6 +57,17 @@ const route = slug => '#learn/' + (slug === 'office' ? 'jobs' : 'zone-sketch') +
           return !v.paused && v.currentTime > time && v.currentTime < time + 4 && v.videoHeight > 0;
         }, step || 0);
         assert(await video.evaluate(v => Math.abs(v.clientWidth / v.clientHeight - v.videoWidth / v.videoHeight) < .02));
+        if (slug === 'office') {
+          assert.equal(await video.evaluate(v => Math.round(v.duration)), 80);
+          for (const [second, label] of [[60, 'Import on the phone'], [72, 'Tap the logo to return to Saved jobs']]) {
+            await tap(page.locator('.film-chapters summary'));
+            await tap(page.locator('.film-chapters button').filter({hasText: label}));
+            await page.waitForFunction(t => {
+              const v = document.querySelector('video');
+              return !v.paused && !v.seeking && v.currentTime >= t && v.currentTime < t + 4;
+            }, second);
+          }
+        }
         await video.evaluate(v => {window.previousVideo = v;});
         await tap(page.locator('.film-stage .guided-reference-link'));
         await page.waitForFunction(() => window.previousVideo.paused && document.querySelector('#guided-tutorials').hidden);
@@ -72,7 +87,7 @@ const route = slug => '#learn/' + (slug === 'office' ? 'jobs' : 'zone-sketch') +
     for (const slug of [...slugs, 'office']) {
       const entry = plain.locator('[id="' + route(slug).slice(1) + '"]');
       assert(await entry.isVisible());
-      assert.equal(await entry.getAttribute('href'), 'assets/tutorials/films/' + slug + '.mp4');
+      assert.equal(new URL(await entry.getAttribute('href'), url).pathname, new URL('assets/tutorials/films/' + slug + '.mp4', url).pathname);
     }
     console.log('PASS direct MP4 links without JavaScript');
   } finally { await browser.close(); }

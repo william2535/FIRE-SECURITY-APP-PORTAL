@@ -22,7 +22,7 @@
     anchor.removeAttribute('id');
     anchor.href = href;
     return {
-      app, slug, href, src, poster: src.replace(/\.mp4$/, '.webp'),
+      app, slug, href, src, poster: src.replace(/\.mp4(?=[?#]|$)/, '.webp'),
       ratio: anchor.dataset.ratio || '16 / 9',
       title: anchor.querySelector('strong').textContent,
       duration: anchor.querySelector('small').textContent,
@@ -32,8 +32,10 @@
   const chapters = {
     office: [
       [4, 'Switch to Office'], [8, 'Add a property'], [20, 'Plan a visit'],
-      [32, 'Book the visit'], [40, 'Choose the engineer'], [44, 'Build a job pack'],
-      [52, 'Share or save'], [56, 'Import on the phone'], [60, 'Collect the pack']
+      [32, 'Book the visit'], [40, 'Tap the Jobs logo to go back'], [44, 'Choose the engineer'],
+      [48, 'Build a job pack'], [56, 'Share or save'], [60, 'Import on the phone'],
+      [64, 'Collect the pack'], [68, 'Find the visit in Saved jobs'],
+      [72, 'Tap the logo to return to Saved jobs']
     ],
     walkthrough: [
       [0, 'Zone Sketch community update'], [8, 'Walk the office, cabin and warehouse'],
