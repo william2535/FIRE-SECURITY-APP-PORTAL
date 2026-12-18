@@ -583,3 +583,54 @@
 /* Hash navigation moves assistive focus to this non-interactive heading.
    Keep the visible keyboard ring on the app tiles and other controls. */
 #tutorial-walkthroughs-title[tabindex="-1"]:focus { outline: none; }
+
+/* True-black tutorial surfaces; colour is reserved for selection and progress. */
+.tutorial-page {
+  --video-oled: #000;
+  --video-rim: #34383c;
+  --video-line: #26282a;
+  --video-track: #202123;
+  --video-hover: #101112;
+}
+#tutorial-walkthroughs .watch-card,
+#guided-tutorials .watch-panel {
+  background: var(--video-oled);
+  border-color: var(--video-rim);
+  box-shadow: inset 0 1px 0 #ffffff0f;
+}
+#tutorial-walkthroughs .tutorial-walkthrough-card { background: var(--video-oled); }
+#tutorial-walkthroughs .video-app-tabs a,
+#tutorial-walkthroughs .video-app-tabs a[data-video-app][data-learn-app][aria-current="page"] {
+  background: var(--video-oled);
+}
+#tutorial-walkthroughs .video-app-tabs a:not([aria-current]) {
+  border-color: var(--video-rim);
+  box-shadow: inset 0 1px 0 #ffffff0f;
+}
+#tutorial-walkthroughs .video-app-tabs a[aria-current="page"] {
+  color: #fff;
+  box-shadow: inset 0 -2px var(--tab-accent), 0 0 10px #ffffff0b;
+}
+.tutorial-page :is(.watch-topics, .watch-topic),
+#guided-tutorials .film-chapters {
+  background: var(--video-oled);
+  border-color: var(--video-line);
+}
+.tutorial-page .watch-topic a.watch-clip-link { border-top-color: var(--video-line); }
+.tutorial-page .watch-topic a.watch-clip-link[aria-current] { background: var(--video-hover); }
+#guided-tutorials .watch-controls button:not([data-action="watch-play"]) {
+  background: var(--video-oled);
+  border-color: #4b4f54;
+}
+#guided-tutorials .watch-panel.watch-celebrate {
+  border-color: #f2cf65;
+  box-shadow: inset 0 1px 0 #f2cf6544;
+}
+.tutorial-page .watch-meter, #guided-tutorials .watch-meter { background: var(--video-track); }
+.tutorial-page .watch-meter::-webkit-progress-bar, #guided-tutorials .watch-meter::-webkit-progress-bar { background: var(--video-track); }
+.tutorial-page .watch-ring-track { stroke: #474a4d; }
+@media (hover: hover) {
+  .tutorial-page .watch-topic a.watch-clip-link:hover,
+  #guided-tutorials .film-speeds button:not([aria-pressed="true"]):hover,
+  #guided-tutorials .film-chapters button:hover { background: var(--video-hover); }
+}
