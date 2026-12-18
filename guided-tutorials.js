@@ -601,7 +601,7 @@
     const film = kind === 'video' && films.find(item => item.app === requestedApp && item.slug === slug);
     const directApp = Object.hasOwn(apps, hash) ? hash
       : Object.keys(apps).find(app => hash.startsWith(app + '-'));
-    const app = Object.hasOwn(apps, requestedApp) ? requestedApp : directApp || 'all';
+    const app = Object.hasOwn(apps, requestedApp) ? requestedApp : directApp || 'zone-sketch';
     root.dataset.app = app;
     root.replaceChildren();
     root.hidden = !film;
@@ -620,12 +620,12 @@
     }
     for (const {film, menu} of pinned) {
       const card = film.anchor.closest('.watch-card');
-      card.hidden = app !== 'all' && app !== film.app;
+      card.hidden = app !== film.app;
       if (app === film.app) menu.open = true;
     }
-    if (seriesLabel) seriesLabel.hidden = app !== 'all';
+    if (seriesLabel) seriesLabel.hidden = true;
     paintPinned();
-    if (focus) focusHeading(document.getElementById('tutorial-walkthroughs-title'), walkthroughs);
+    if (focus && !appTabs.contains(document.activeElement)) focusHeading(document.getElementById('tutorial-walkthroughs-title'), walkthroughs);
   }
   installPinned();
   window.addEventListener('hashchange', () => render(true));
