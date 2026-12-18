@@ -17,7 +17,7 @@
   // The reference links are the catalogue. Without JS, each opens its MP4 directly.
   const pageTitle = document.title;
   let releaseFilm = () => {};
-  const films = [...document.querySelectorAll('#tutorial-walkthroughs .tutorial-films a, #tutorial-reference .tutorial-films a')].map(anchor => {
+  const films = [...document.querySelectorAll('#tutorial-walkthroughs .tutorial-films a')].map(anchor => {
     const [, app, , slug] = anchor.id.split('/');
     const src = anchor.dataset.src || anchor.getAttribute('href');
     const href = '#' + anchor.id;
@@ -36,23 +36,7 @@
     'findr-community-guide': [[0,"Meet your field kit"],[43.667,"Find the exact panel"],[83.833,"Browse panel picture packs"],[125.833,"Search the full manual archive"],[167.75,"Save, import and manage PDFs"],[211.667,"Identify devices and accessories"],[252.083,"Look up wiring pictures"],[293.417,"Find a menu without guessing"],[336,"Start a Panel Pal"],[377.5,"Ask, check and keep the evidence"],[422.667,"Work through a guided fault"],[463,"Build a fault visit record"],[504.833,"Import a panel schedule"],[549.25,"Choose the right emulator"],[590.167,"Walk a model with hints"],[631.417,"Open the wider test bench"],[675.833,"Make an editable keypad"],[716.917,"Choose a fictional virtual site"],[760.583,"Build a cause and effect practice site"],[803.75,"Build a matrix in Panel Lab"],[845.75,"Practise loop diagnostics"],[885.667,"Log a loop on a visit"],[927,"Start a training course"],[968.5,"Practise reading evidence"],[1009.583,"Import and share practice"],[1051.417,"Run a short quiz"],[1090.167,"Try a mock or a full paper"],[1130,"Open the toolbox"],[1171.917,"Check battery capacity"],[1213.333,"Estimate voltage drop and resistance"],[1253.5,"Read resistor bands"],[1297.333,"Size CCTV storage and network loads"],[1341.917,"Find the other site calculators"],[1383.5,"Get the app ready for offline work"],[1428.583,"Adjust the app and keep your work"],[1473,"Your first full practice run"]],
     'jobs-community-guide': [[0,"Start on site"],[15.5,"Import the practice file"],[57.458,"Calendar and call-outs"],[108.542,"Desktop navigation"],[124.5,"Find a saved visit"],[168.875,"Sites and defaults"],[214.458,"Notes and checklists"],[266.875,"Tasks and materials"],[324.042,"Test from the plan"],[414.583,"Record a defect"],[455.167,"Draw a new floor"],[531.833,"Add equipment in bulk"],[557.208,"Maintenance forms"],[611.167,"Create a certificate"],[691.5,"Review, sign and export"],[739.583,"Clock in and out"],[793.25,"Complete a timesheet"],[845,"Return the day pack"],[893.708,"Toolbox and FINDR"],[935.833,"The office diary"],[994.5,"Assign a call-out"],[1032.333,"Build a job pack"],[1062.833,"Collect and return work"],[1097.292,"Confirm the handover"],[1135.5,"Check engineers’ hours"],[1190.958,"Settings and forms"],[1221.125,"Quote a repair"],[1288,"Price from a plan"],[1320.042,"Invoices and payments"],[1365.667,"Contracts and reports"],[1392.333,"Bring a property across"],[1426.542,"Add and pair an engineer"],[1473.5,"Install and back up"],[1527.667,"Create a starter file"],[1594.917,"Your first handover"]],
     "zone-sketch-community-guide": [[0.0,"Open your workspace"],[37.917,"Start the linework"],[75.083,"Bring in a source drawing"],[111.25,"Calibrate and measure"],[151.167,"Shape the floor"],[188.5,"Put in doors, windows and shutters"],[222.667,"Link stairs and floors"],[257.25,"Organise labels, layers and locks"],[295.833,"Add room detail and site evidence"],[332.333,"Draw Fire zones"],[368.75,"Place Fire devices"],[407.167,"Use presets, Favourites and batch placement"],[444.083,"Check Fire coverage without overclaiming"],[482.417,"Mark Fire doors, exits and signs"],[518.833,"Open the Fire as-fit"],[557.667,"Trace an addressable loop"],[592.833,"Record extensions and other existing work"],[633.167,"Edit height, bends and containment in 3D"],[670.75,"Get around the 3D view"],[706.5,"Manage walls and roofs"],[744.833,"Add three-dimensional objects"],[780.583,"Walk through the site and use the practice panel"],[816.083,"Fit equipment and run cables in first person"],[858.25,"Set up your first Fire drill"],[898.75,"Watch a practice Fire run"],[934.667,"Change people, alarms and smoke"],[978.0,"Link cause and effect"],[1017.667,"Keep a baseline and read the replay"],[1054.667,"Start the Intruder drawing"],[1091.833,"Edit Intruder coverage"],[1130.5,"Programme the Intruder plan and record runs"],[1167.0,"Review simulated Intruder detection"],[1206.75,"Set up the CCTV site"],[1245.5,"Aim the camera and check a target"],[1282.333,"Look through a camera"],[1321.917,"Link CCTV equipment"],[1358.5,"Trace CCTV as-fit and review planning tests"],[1395.75,"Place access-control equipment"],[1435.417,"Check access links and schedules"],[1472.917,"Review the Project Pack"],[1509.833,"Save a backup and export drawings"],[1549.0,"Hand work over to Jobs"],[1586.083,"Check settings and work offline"],[1624.25,"Your first complete Zone Sketch workflow"]],
-    office: [
-      [4, 'Switch to Office'], [8, 'Add a property'], [20, 'Plan a visit'],
-      [32, 'Book the visit'], [40, 'Tap the Jobs logo to go back'], [44, 'Choose the engineer'],
-      [48, 'Build a job pack'], [56, 'Share or save'], [60, 'Import on the phone'],
-      [64, 'Collect the pack'], [68, 'Find the visit in Saved jobs'],
-      [72, 'Tap the logo to return to Saved jobs']
-    ],
-    walkthrough: [
-      [0, 'Zone Sketch community update'], [8, 'Walk the office, cabin and warehouse'],
-      [14.75, 'Fit a call point and a ceiling detector'], [26, 'Check device positions in 3D'],
-      [30, 'Compare CCTV and PIR presets'], [38, 'Connect devices across rooms'],
-      [50, 'Edit a cable in first person'], [58, 'Clips, glands and containment'],
-      [68, 'Redraw a route on the as-fit plan'], [80, 'Move, lift, orbit and snap to tray'],
-      [96, '22 panels and keypads with FINDR'], [105, 'Test the intruder system'],
-      [108, 'Operate a Gent Vigilon'], [120, 'Fire drill with 23 occupants'],
-      [126, 'First-person evacuation and damage'], [136, 'Replay and results'], [144, 'Try Zone Sketch']
-    ]
+
   };
 
   const filmTopics = {
@@ -180,6 +164,8 @@
     if (!list) return;
     for(const film of films.filter(f => f.pinned && filmTopics[f.slug])) {
       const article = el('div','watch-card');
+      film.anchor.dataset.guide = film.app;
+      film.anchor.querySelector('div').append(el('span','watch-full-link','Watch full video'));
       film.anchor.before(article);
       const bar = el('progress','watch-meter');
       bar.max = 100;
@@ -478,53 +464,6 @@
   function storageNote() {
     return el('p', 'guided-storage-note', storageAvailable ? 'Your tutorial progress saves on this device.' : 'Progress works here, but cannot be saved in this browser.');
   }
-  function filmCard(film) {
-    const card = link('', film.href, 'film-card');
-    const thumbnail = el('span', 'film-thumbnail');
-    const image = el('img');
-    image.loading = 'lazy';
-    image.src = film.poster;
-    image.alt = '';
-    thumbnail.append(image);
-    const caption = el('span');
-    caption.append(el('small', '', 'Video · ' + film.duration), el('strong', '', film.title));
-    card.append(thumbnail, caption);
-    return card;
-  }
-  function filmPicker(app, catalog) {
-    const list = films.filter(film => film.app === app && !film.pinned);
-    if (!list.length) return () => 0;
-    const picker = el('nav', 'film-picker');
-    picker.setAttribute('aria-label', apps[app].name + ' video tutorials');
-    const cards = list.map(filmCard);
-    const more = button('', 'more-films');
-    const extras = el('div', 'film-grid');
-    extras.id = 'more-films';
-    extras.append(...cards.slice(1));
-    more.setAttribute('aria-controls', extras.id);
-    const expand = open => {
-      extras.hidden = !open;
-      more.setAttribute('aria-expanded', String(open));
-      more.textContent = open ? 'Show fewer videos' : (cards.length - 1) + ' more videos';
-    };
-    more.addEventListener('click', () => expand(extras.hidden));
-    picker.append(cards[0]);
-    if (cards.length > 1) picker.append(more, extras);
-    catalog.append(picker);
-    expand(false);
-    return query => {
-      const words = query.split(/\s+/);
-      cards.forEach((card, i) => {
-        const text = ['video', apps[app].name, list[i].title, list[i].description].join(' ').toLowerCase();
-        card.hidden = !words.every(word => text.includes(word));
-      });
-      const count = cards.filter(card => !card.hidden).length;
-      picker.hidden = !count;
-      more.hidden = !!query;
-      expand(!!query && cards.slice(1).some(card => !card.hidden));
-      return count;
-    };
-  }
   function chapterList(video, steps, prepare) {
     const menu = el('details', 'film-chapters');
     menu.append(el('summary', '', 'Jump to a step'));
@@ -707,14 +646,6 @@
     } else if (chapters[film.slug]) stage.append(chapterList(video, chapters[film.slug], prepare));
     stage.append(description, tools);
     layout.append(stage);
-    const others = films.filter(item => item.app === app && item !== film);
-    if (others.length) {
-      const more = el('nav', 'film-related');
-      const label = 'More ' + name + ' videos';
-      more.setAttribute('aria-label', label);
-      more.append(el('h2', '', label), ...others.map(filmCard));
-      layout.append(more);
-    }
     root.append(top, header, layout);
     if (focus) focusHeading(heading);
   }
@@ -722,7 +653,7 @@
     const intro = el('header', 'guided-intro');
     intro.append(el('p', 'tutorial-eyebrow', 'APP HUB / GUIDED TUTORIALS'));
     const heading = el('h1', '', 'One small task at a time.');
-    intro.append(heading, el('p', '', films.some(film => film.app === app) ? 'Watch a video or follow a guided task.' : 'Choose a task and follow the steps.'));
+    intro.append(heading, el('p', '', 'Choose a written task and follow the steps.'));
     root.append(intro, appNav(app));
     const catalog = el('div');
     catalog.id = 'guided-catalog';
@@ -745,7 +676,6 @@
     input.setAttribute('aria-controls', 'guided-categories');
     search.append(label, input);
     catalog.append(search);
-    const filterFilms = filmPicker(app, catalog);
     let communityPack = null;
     if (app === 'jobs' && document.getElementById('jobs-community-pack')) {
       communityPack = el('section', 'guided-resume');
@@ -789,8 +719,7 @@
     empty.append(clear);
     input.addEventListener('input', () => {
       const query = input.value.trim().toLowerCase();
-      let count = filterFilms(query);
-      if (query) count += films.filter(film => film.pinned && query.split(/\s+/).every(word => [film.title, film.description].join(' ').toLowerCase().includes(word))).length;
+      let count = 0;
       if (communityPack) {
         const matchesPack = query.split(/\s+/).every(word => communityPack.textContent.toLowerCase().includes(word));
         communityPack.hidden = !matchesPack;
@@ -931,6 +860,16 @@
     links.append(restart);
     box.append(links, el('p', 'guided-practice-note', 'Practise in the app, then tap Done here. These ticks only track your learning. Use a practice site or example data.'), storageNote());
   }
+  // Old video bookmarks open the relevant part of the current walkthrough.
+  const retiredVideos = new Map([
+    ['learn/zone-sketch/video/roofs-cables', ['zone-sketch', 20]],
+    ['learn/zone-sketch/video/walkthrough', ['zone-sketch']],
+    ['learn/zone-sketch/video/overview', ['zone-sketch']],
+    ['learn/zone-sketch/video/cable-edit', ['zone-sketch', 18]],
+    ['learn/zone-sketch/video/tray', ['zone-sketch', 23]],
+    ['learn/zone-sketch/video/fire', ['zone-sketch', 25]],
+    ['learn/jobs/video/office', ['jobs', 22]]
+  ]);
   function render(focus = false) {
     root.querySelector('video')?.pause();
     releaseFilm();
@@ -938,6 +877,16 @@
     document.title = pageTitle;
     let hash;
     try { hash = decodeURIComponent(location.hash.slice(1)); } catch { hash = ''; }
+    const replacement = retiredVideos.get(hash);
+    if (replacement) {
+      const [app,clip] = replacement;
+      const current = films.find(film => film.app === app);
+      if (current) {
+        const next = clip ? clipLink(current, clip-1) : current.href;
+        history.replaceState(history.state, '', next);
+        hash = next.slice(1);
+      }
+    }
     const guided = !hash || hash === 'tutorial-main' || hash.startsWith('learn/');
     if (walkthroughs) walkthroughs.hidden = false;
     root.hidden = !guided;
