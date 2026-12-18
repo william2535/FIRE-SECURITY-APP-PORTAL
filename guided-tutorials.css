@@ -634,3 +634,43 @@
   #guided-tutorials .film-speeds button:not([aria-pressed="true"]):hover,
   #guided-tutorials .film-chapters button:hover { background: var(--video-hover); }
 }
+
+/* Compact rank badge, with detail on demand. Keeps the title and controls clear. */
+#tutorial-walkthroughs .watch-library-heading {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: 10px; margin: 0 0 8px;
+}
+#tutorial-walkthroughs .watch-library-heading h1 { margin: 0; }
+.tutorial-page .watch-rank { position: relative; justify-self: end; color: #eff5f8; }
+.tutorial-page .watch-rank > summary {
+  list-style: none; display: flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 5px 8px; min-height: 44px; border: 1px solid #4c4531; border-radius: 9px;
+  background: #000; box-shadow: inset 0 1px 0 #ffffff12;
+}
+.tutorial-page .watch-rank > summary::-webkit-details-marker { display: none; }
+.tutorial-page .watch-rank > summary:focus-visible { outline: 2px solid #83e9f7; outline-offset: 3px; }
+:is(#tutorial-walkthroughs, #guided-tutorials) .watch-rank .watch-rank-mark { color: #ffde79; font-size: 15px; }
+:is(#tutorial-walkthroughs, #guided-tutorials) .watch-rank .watch-rank-label {
+  display: block; color: #ffde79; font-size: 10px; line-height: 1.15;
+  font-weight: 780; text-transform: uppercase; letter-spacing: .07em;
+}
+:is(#tutorial-walkthroughs, #guided-tutorials) .watch-rank .watch-rank-name { display: block; font-size: 12px; line-height: 1.25; color: #fff; }
+:is(#tutorial-walkthroughs, #guided-tutorials) .watch-rank .watch-rank-detail {
+  position: absolute; z-index: 5; inset: calc(100% + 7px) 0 auto auto;
+  width: min(17rem, calc(100vw - 70px)); padding: 12px;
+  border: 1px solid #514930; border-radius: 10px; background: #060606;
+  box-shadow: 0 8px 24px #000c;
+}
+#tutorial-walkthroughs .watch-rank-detail p, #guided-tutorials .watch-rank-detail p {
+  margin: 0 0 7px; font-size: 13px; line-height: 1.35; color: #d4dbe0;
+}
+.tutorial-page .watch-rank-detail .watch-meter { margin: 6px 0 7px; }
+.tutorial-page .watch-rank-ladder { list-style: none; padding: 0; margin: 8px 0 9px; }
+.tutorial-page .watch-rank-ladder li {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  padding: 3px 0; border-bottom: 1px solid #252525; font-size: 13px;
+}
+#tutorial-walkthroughs .watch-rank-ladder li span, .tutorial-page .watch-rank-ladder li span,
+.tutorial-page .watch-rank-ladder li small { font-size: 13px; color: inherit; }
+.tutorial-page .watch-rank-ladder li[aria-current] { color: #ffde79; font-weight: 750; }
+#guided-tutorials .watch-panel-head .watch-rank { margin-inline-start: auto; }

@@ -50,6 +50,70 @@
   const clipEnd = (film,i) => chapters[film.slug][i+1]?.[0] || filmTopics[film.slug].duration;
   const pinned = [];
   let seriesLabel;
+  // Rank is derived from unique watched ranges, never from clicks or session time.
+  const watchRanks = [
+    [0, 'Rookie'], [5, 'Explorer'], [15, 'Pathfinder'],
+    [30, 'Deep Diver'], [50, 'Trailblazer'], [70, 'Marathon']
+  ];
+  let libraryRank;
+  function watchRank() {
+    const model = window.HubFilmProgress;
+    const seconds = Object.entries(filmTopics).reduce((sum,[slug,film]) =>
+      sum + model.seconds(model.get(slug), 0, film.duration), 0);
+    const index = watchRanks.reduce((rank,[minutes],i) => seconds >= minutes*60 ? i : rank, 0);
+    return {seconds,index,next:watchRanks[index+1]};
+  }
+  function rankBadge() {
+    const details = el('details','watch-rank');
+    const summary = el('summary');
+    const mark = el('span','watch-rank-mark','✦');
+    mark.setAttribute('aria-hidden','true');
+    const label = el('span','watch-rank-label','Rank 1');
+    const name = el('strong','watch-rank-name');
+    const identity = el('span','watch-rank-identity');
+    identity.append(label,name);
+    summary.append(mark,identity);
+    const information = el('div','watch-rank-detail');
+    const total = el('p','watch-rank-total');
+    const next = el('p','watch-rank-next');
+    const meter = el('progress','watch-meter');
+    meter.max = 100;
+    meter.setAttribute('aria-label','Progress to next watch rank');
+    const ladder = el('ol','watch-rank-ladder');
+    const rows = watchRanks.map(([minutes,title]) => {
+      const row = el('li');
+      row.append(el('span','',title),el('small','',minutes ? minutes+' min' : 'Start'));
+      ladder.append(row);
+      return row;
+    });
+    information.append(total,meter,next,ladder,
+      el('p','watch-rank-note','Across all three apps. Replays and skipped parts don’t add time.'));
+    details.append(summary,information);
+    details.addEventListener('keydown', e => {
+      if (details.open && e.key==='Escape') {
+        e.preventDefault();details.open=false;summary.focus();
+      }
+    });
+    let version = '';
+    return {node:details,paint(rank){
+      const {seconds,index,next:upcoming} = rank;
+      const key = index + ':' + Math.floor(seconds);
+      if (version===key) return;
+      version=key;
+      const [from,title]=watchRanks[index];
+      label.textContent='Rank '+(index+1);
+      name.textContent=title;
+      total.textContent=window.HubFilmProgress.stamp(seconds)+' watched';
+      meter.value=upcoming ? Math.min(100,100*(seconds-from*60)/((upcoming[0]-from)*60)) : 100;
+      next.textContent=upcoming
+        ? window.HubFilmProgress.stamp(Math.ceil(upcoming[0]*60-seconds))+' to '+upcoming[1]
+        : 'Top rank reached';
+      rows.forEach((row,i) => {
+        if (i===index) row.setAttribute('aria-current','step');
+        else row.removeAttribute('aria-current');
+      });
+    }};
+  }
   function watchRing() {
     const ring=el('span','watch-ring');
     ring.setAttribute('role','progressbar');
@@ -150,6 +214,7 @@
       industry.textContent = total >= 1 ? model.stamp(total) + ' watched · ' + count + ' clips complete' : 'Not started';
       tickClips(menu,film,parts,null);
     }
+    libraryRank?.paint(watchRank());
     seriesLabel.textContent = sum >= 1
       ? model.stamp(sum) + ' watched across the three guides · ' + done + ' clips complete'
       : 'Start with a full guide or pick a short clip by topic.';
@@ -172,6 +237,8 @@
       pinned.push({film,bar,industry,menu});
     }
     if (!pinned.length) return;
+    libraryRank=rankBadge();
+    walkthroughs.querySelector('.watch-library-heading').append(libraryRank.node);
     seriesLabel = el('p','watch-series');
     list.before(seriesLabel);
     const info = el('p','watch-privacy','Watch progress stays in this browser. No sign-in needed.');
@@ -191,7 +258,9 @@
     const bar=el('progress','watch-meter');bar.max=100;bar.setAttribute('aria-label','Full guide watched');
     const header = el('div','watch-panel-head');
     const count=el('span','watch-progress-count');
-    header.append(el('strong','','Your watch progress'),count);
+    const rank = rankBadge();
+    let previousRank = watchRank().index;
+    header.append(el('strong','','Your watch progress'),count,rank.node);
     const activity = el('p','watch-activity');
     activity.setAttribute('role','status');
     const confetti=el('span','watch-glow','✦');
@@ -235,11 +304,15 @@
       bar.value=100*total/totalLength;
       count.textContent=model.stamp(total)+' watched · '+percent+'%';
       const bumped = [60,300,600,1200].filter(n=>previousSeconds<n && total>=n).at(-1);
-      if (bumped) pulse(Math.round(bumped/60)+' '+(bumped===60?'minute':'minutes')+' watched! Nice work.');
+      const overall = watchRank();
+      rank.paint(overall);
+      if (overall.index>previousRank) pulse('Rank up! You’re now '+watchRanks[overall.index][1]+'.');
+      else if (bumped) pulse(Math.round(bumped/60)+' '+(bumped===60?'minute':'minutes')+' watched! Nice work.');
       else if (done>previousCount) pulse(done === content.length ? 'Every chapter watched. Brilliant work!' : 'Chapter complete! '+done+' of '+content.length+' watched.');
       else if (!milestone && activity.textContent!==done+' of '+content.length+' clips watched') activity.textContent=done+' of '+content.length+' clips watched';
       previousSeconds=total;
       previousCount=done;
+      previousRank=overall.index;
       guidance.textContent=model.persistent()
         ? 'Only the parts you play count. Progress is saved in this browser.'
         : 'Only the parts you play count. This browser cannot save progress.';
