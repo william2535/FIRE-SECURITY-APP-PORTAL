@@ -50,18 +50,25 @@
   const clipEnd = (film,i) => chapters[film.slug][i+1]?.[0] || filmTopics[film.slug].duration;
   const pinned = [];
   let seriesLabel;
-  // Rank is derived from unique watched ranges, never from clicks or session time.
+  // XP uses the same completed clips as the progress rings, including the full video.
+  const xpPerClip = 50;
+  const totalClips = Object.keys(filmTopics).reduce((sum,slug) => sum + chapters[slug].length, 0);
+  const maxXP = totalClips*xpPerClip;
+  const formatXP = xp => xp.toLocaleString('en-GB')+' XP';
   const watchRanks = [
-    [0, 'Rookie'], [5, 'Explorer'], [15, 'Pathfinder'],
-    [30, 'Deep Diver'], [50, 'Trailblazer'], [70, 'Marathon']
+    [0, 'Rookie'], [250, 'Explorer'], [750, 'Pathfinder'],
+    [1750, 'Deep Diver'], [3500, 'Trailblazer'], [maxXP, 'Marathon']
   ];
   let libraryRank;
   function watchRank() {
     const model = window.HubFilmProgress;
-    const seconds = Object.entries(filmTopics).reduce((sum,[slug,film]) =>
-      sum + model.seconds(model.get(slug), 0, film.duration), 0);
-    const index = watchRanks.reduce((rank,[minutes],i) => seconds >= minutes*60 ? i : rank, 0);
-    return {seconds,index,next:watchRanks[index+1]};
+    const clips = Object.keys(filmTopics).reduce((sum,slug) => {
+      const parts = model.get(slug);
+      return sum + chapters[slug].filter(([start],i) => model.complete(parts,start,clipEnd({slug},i))).length;
+    },0);
+    const xp = clips*xpPerClip;
+    const index = watchRanks.reduce((rank,[threshold],i) => xp >= threshold ? i : rank, 0);
+    return {xp,clips,index,next:watchRanks[index+1]};
   }
   function rankBadge() {
     const details = el('details','watch-rank');
@@ -80,14 +87,14 @@
     meter.max = 100;
     meter.setAttribute('aria-label','Progress to next watch rank');
     const ladder = el('ol','watch-rank-ladder');
-    const rows = watchRanks.map(([minutes,title]) => {
+    const rows = watchRanks.map(([xp,title]) => {
       const row = el('li');
-      row.append(el('span','',title),el('small','',minutes ? minutes+' min' : 'Start'));
+      row.append(el('span','',title),el('small','',formatXP(xp)));
       ladder.append(row);
       return row;
     });
     information.append(total,meter,next,ladder,
-      el('p','watch-rank-note','Across all three apps. Replays and skipped parts don’t add time.'));
+      el('p','watch-rank-note','Earn 50 XP per completed clip across all three apps. Full videos count towards the same clips. No XP for repeats.'));
     details.append(summary,information);
     details.addEventListener('keydown', e => {
       if (details.open && e.key==='Escape') {
@@ -96,17 +103,17 @@
     });
     let version = '';
     return {node:details,paint(rank){
-      const {seconds,index,next:upcoming} = rank;
-      const key = index + ':' + Math.floor(seconds);
+      const {xp,clips,index,next:upcoming} = rank;
+      const key = xp;
       if (version===key) return;
       version=key;
       const [from,title]=watchRanks[index];
       label.textContent='Rank '+(index+1);
       name.textContent=title;
-      total.textContent=window.HubFilmProgress.stamp(seconds)+' watched';
-      meter.value=upcoming ? Math.min(100,100*(seconds-from*60)/((upcoming[0]-from)*60)) : 100;
+      total.textContent=formatXP(xp)+' · '+clips+'/'+totalClips+' clips';
+      meter.value=upcoming ? Math.min(100,100*(xp-from)/(upcoming[0]-from)) : 100;
       next.textContent=upcoming
-        ? window.HubFilmProgress.stamp(Math.ceil(upcoming[0]*60-seconds))+' to '+upcoming[1]
+        ? formatXP(upcoming[0]-xp)+' to '+upcoming[1]
         : 'Top rank reached';
       rows.forEach((row,i) => {
         if (i===index) row.setAttribute('aria-current','step');
@@ -307,8 +314,8 @@
       const overall = watchRank();
       rank.paint(overall);
       if (overall.index>previousRank) pulse('Rank up! You’re now '+watchRanks[overall.index][1]+'.');
+      else if (done>previousCount) pulse('+'+formatXP((done-previousCount)*xpPerClip)+' · '+(done === content.length ? 'Every chapter watched!' : 'Chapter complete!'));
       else if (bumped) pulse(Math.round(bumped/60)+' '+(bumped===60?'minute':'minutes')+' watched! Nice work.');
-      else if (done>previousCount) pulse(done === content.length ? 'Every chapter watched. Brilliant work!' : 'Chapter complete! '+done+' of '+content.length+' watched.');
       else if (!milestone && activity.textContent!==done+' of '+content.length+' clips watched') activity.textContent=done+' of '+content.length+' clips watched';
       previousSeconds=total;
       previousCount=done;
