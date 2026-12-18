@@ -24,7 +24,7 @@
     anchor.removeAttribute('id');
     anchor.href = href;
     return {
-      app, slug, href, src, pinned: !!anchor.closest('#tutorial-walkthroughs'), poster: src.replace(/\.mp4(?=[?#]|$)/, '.webp'),
+      anchor, app, slug, href, src, pinned: !!anchor.closest('#tutorial-walkthroughs'), poster: src.replace(/\.mp4(?=[?#]|$)/, '.webp'),
       parts: Number(anchor.dataset.parts || 0), bytes: Number(anchor.dataset.bytes || 0),
       ratio: anchor.dataset.ratio || '16 / 9',
       title: anchor.querySelector('strong').textContent,
@@ -35,6 +35,7 @@
   const chapters = {
     'findr-community-guide': [[0,"Meet your field kit"],[43.667,"Find the exact panel"],[83.833,"Browse panel picture packs"],[125.833,"Search the full manual archive"],[167.75,"Save, import and manage PDFs"],[211.667,"Identify devices and accessories"],[252.083,"Look up wiring pictures"],[293.417,"Find a menu without guessing"],[336,"Start a Panel Pal"],[377.5,"Ask, check and keep the evidence"],[422.667,"Work through a guided fault"],[463,"Build a fault visit record"],[504.833,"Import a panel schedule"],[549.25,"Choose the right emulator"],[590.167,"Walk a model with hints"],[631.417,"Open the wider test bench"],[675.833,"Make an editable keypad"],[716.917,"Choose a fictional virtual site"],[760.583,"Build a cause and effect practice site"],[803.75,"Build a matrix in Panel Lab"],[845.75,"Practise loop diagnostics"],[885.667,"Log a loop on a visit"],[927,"Start a training course"],[968.5,"Practise reading evidence"],[1009.583,"Import and share practice"],[1051.417,"Run a short quiz"],[1090.167,"Try a mock or a full paper"],[1130,"Open the toolbox"],[1171.917,"Check battery capacity"],[1213.333,"Estimate voltage drop and resistance"],[1253.5,"Read resistor bands"],[1297.333,"Size CCTV storage and network loads"],[1341.917,"Find the other site calculators"],[1383.5,"Get the app ready for offline work"],[1428.583,"Adjust the app and keep your work"],[1473,"Your first full practice run"]],
     'jobs-community-guide': [[0,"Start on site"],[15.5,"Import the practice file"],[57.458,"Calendar and call-outs"],[108.542,"Desktop navigation"],[124.5,"Find a saved visit"],[168.875,"Sites and defaults"],[214.458,"Notes and checklists"],[266.875,"Tasks and materials"],[324.042,"Test from the plan"],[414.583,"Record a defect"],[455.167,"Draw a new floor"],[531.833,"Add equipment in bulk"],[557.208,"Maintenance forms"],[611.167,"Create a certificate"],[691.5,"Review, sign and export"],[739.583,"Clock in and out"],[793.25,"Complete a timesheet"],[845,"Return the day pack"],[893.708,"Toolbox and FINDR"],[935.833,"The office diary"],[994.5,"Assign a call-out"],[1032.333,"Build a job pack"],[1062.833,"Collect and return work"],[1097.292,"Confirm the handover"],[1135.5,"Check engineers’ hours"],[1190.958,"Settings and forms"],[1221.125,"Quote a repair"],[1288,"Price from a plan"],[1320.042,"Invoices and payments"],[1365.667,"Contracts and reports"],[1392.333,"Bring a property across"],[1426.542,"Add and pair an engineer"],[1473.5,"Install and back up"],[1527.667,"Create a starter file"],[1594.917,"Your first handover"]],
+    "zone-sketch-community-guide": [[0.0,"Open your workspace"],[37.917,"Start the linework"],[75.083,"Bring in a source drawing"],[111.25,"Calibrate and measure"],[151.167,"Shape the floor"],[188.5,"Put in doors, windows and shutters"],[222.667,"Link stairs and floors"],[257.25,"Organise labels, layers and locks"],[295.833,"Add room detail and site evidence"],[332.333,"Draw Fire zones"],[368.75,"Place Fire devices"],[407.167,"Use presets, Favourites and batch placement"],[444.083,"Check Fire coverage without overclaiming"],[482.417,"Mark Fire doors, exits and signs"],[518.833,"Open the Fire as-fit"],[557.667,"Trace an addressable loop"],[592.833,"Record extensions and other existing work"],[633.167,"Edit height, bends and containment in 3D"],[670.75,"Get around the 3D view"],[706.5,"Manage walls and roofs"],[744.833,"Add three-dimensional objects"],[780.583,"Walk through the site and use the practice panel"],[816.083,"Fit equipment and run cables in first person"],[858.25,"Set up your first Fire drill"],[898.75,"Watch a practice Fire run"],[934.667,"Change people, alarms and smoke"],[978.0,"Link cause and effect"],[1017.667,"Keep a baseline and read the replay"],[1054.667,"Start the Intruder drawing"],[1091.833,"Edit Intruder coverage"],[1130.5,"Programme the Intruder plan and record runs"],[1167.0,"Review simulated Intruder detection"],[1206.75,"Set up the CCTV site"],[1245.5,"Aim the camera and check a target"],[1282.333,"Look through a camera"],[1321.917,"Link CCTV equipment"],[1358.5,"Trace CCTV as-fit and review planning tests"],[1395.75,"Place access-control equipment"],[1435.417,"Check access links and schedules"],[1472.917,"Review the Project Pack"],[1509.833,"Save a backup and export drawings"],[1549.0,"Hand work over to Jobs"],[1586.083,"Check settings and work offline"],[1624.25,"Your first complete Zone Sketch workflow"]],
     office: [
       [4, 'Switch to Office'], [8, 'Add a property'], [20, 'Plan a visit'],
       [32, 'Book the visit'], [40, 'Tap the Jobs logo to go back'], [44, 'Choose the engineer'],
@@ -53,6 +54,256 @@
       [126, 'First-person evacuation and damage'], [136, 'Replay and results'], [144, 'Try Zone Sketch']
     ]
   };
+
+  const filmTopics = {
+    'zone-sketch-community-guide': {duration:1660.2, groups:[
+      [0,'Draw and calibrate'],[8,'Survey and Fire as-fit'],[18,'3D and first person'],[23,'Fire drills and replay'],[28,'Intruder'],[32,'CCTV'],[37,'Access control'],[39,'Export and handover']
+    ]},
+    'findr-community-guide': {duration:1514.2, groups:[
+      [0,'Manuals and equipment'],[7,'Menu maps and fault finding'],[13,'Emulators and Panel Lab'],[22,'Training and quizzes'],[27,'Trade calculators'],[33,'Offline and settings']
+    ]},
+    'jobs-community-guide': {duration:1614.58, groups:[
+      [0,'Getting started on site'],[6,'Job records and testing'],[10,'Plans and certificates'],[15,'Timesheets and handover'],[19,'Office and job packs'],[26,'Quotes, invoices and contracts'],[30,'Setup, pairing and backups']
+    ]}
+  };
+  const clipLink = (film, i) => film.href + '/' + (i+1);
+  const clipEnd = (film,i) => chapters[film.slug][i+1]?.[0] || filmTopics[film.slug].duration;
+  const pinned = [];
+  let seriesLabel;
+  function topicMenu(film, choose) {
+    const progress = window.HubFilmProgress;
+    const groupData = filmTopics[film.slug];
+    const steps = chapters[film.slug];
+    const menu = el('details','watch-topics');
+    menu.append(el('summary','','Browse chapter clips'));
+    const list = el('div','watch-topic-list');
+    groupData.groups.forEach(([first, name], groupIndex) => {
+      const limit = groupData.groups[groupIndex+1]?.[0] ?? steps.length;
+      const group = el('details','watch-topic');
+      group.append(el('summary','',name + ' · ' + (limit-first)));
+      for (let i=first;i<limit;i++) {
+        const [seconds,title] = steps[i];
+        const item = link('',clipLink(film,i),'watch-clip-link');
+        item.dataset.clip = String(i);
+        item.append(el('small','watch-stamp',progress.stamp(seconds)),el('span','watch-clip-name',title),
+          el('small','watch-length',progress.stamp(clipEnd(film,i)-seconds)));
+        const tick = el('small','watch-clip-tick','✓');
+        tick.title = 'Watched'; tick.setAttribute('aria-label','Watched');
+        item.append(tick);
+        if (choose) item.addEventListener('click',e => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+          e.preventDefault();
+          choose(i);
+          menu.open = false;
+        });
+        group.append(item);
+      }
+      list.append(group);
+    });
+    menu.append(list);
+    return menu;
+  }
+  function tickClips(menu,film,parts,current) {
+    const model = window.HubFilmProgress;
+    menu.querySelectorAll('[data-clip]').forEach(item => {
+      const i=Number(item.dataset.clip);
+      item.querySelector('.watch-clip-tick').hidden = !model.complete(parts,chapters[film.slug][i][0],clipEnd(film,i));
+      if (current === i) item.setAttribute('aria-current','true');
+      else item.removeAttribute('aria-current');
+    });
+  }
+  function paintPinned() {
+    if (!seriesLabel) return;
+    const model = window.HubFilmProgress;
+    let sum = 0, done = 0;
+    for(const {film,bar,industry,menu} of pinned) {
+      const parts = model.get(film.slug);
+      const length = filmTopics[film.slug].duration;
+      const total = model.seconds(parts,0,length);
+      const count = chapters[film.slug].filter(([start],i) => model.complete(parts,start,clipEnd(film,i))).length;
+      sum += total; done += count;
+      bar.value = 100*total/length;
+      industry.textContent = total >= 1 ? model.stamp(total) + ' watched · ' + count + ' clips complete' : 'Not started';
+      tickClips(menu,film,parts,null);
+    }
+    seriesLabel.textContent = sum >= 1
+      ? model.stamp(sum) + ' watched across the three guides · ' + done + ' clips complete'
+      : 'Start with a full guide or pick a short clip by topic.';
+  }
+  function installPinned() {
+    if (!walkthroughs || !window.HubFilmProgress) return;
+    const list = walkthroughs.querySelector('.tutorial-walkthrough-list');
+    if (!list) return;
+    for(const film of films.filter(f => f.pinned && filmTopics[f.slug])) {
+      const article = el('div','watch-card');
+      film.anchor.before(article);
+      const bar = el('progress','watch-meter');
+      bar.max = 100;
+      bar.setAttribute('aria-label',film.title + ' watched');
+      const industry = el('p','watch-card-progress');
+      const menu = topicMenu(film);
+      article.append(film.anchor,bar,industry,menu);
+      pinned.push({film,bar,industry,menu});
+    }
+    if (!pinned.length) return;
+    seriesLabel = el('p','watch-series');
+    list.before(seriesLabel);
+    const info = el('p','watch-privacy','Watch progress stays in this browser. No sign-in needed.');
+    list.after(info);
+    paintPinned();
+  }
+  function filmLearning({film,stage,video,heading,prepare,clipIndex}) {
+    const model = window.HubFilmProgress;
+    const content=chapters[film.slug], totalLength=filmTopics[film.slug].duration;
+    let current = clipIndex;
+    let start = -1, end = totalLength, pending = null, disposed = false, lastSave=0;
+    let previousSeconds = model.seconds(model.get(film.slug),0,totalLength);
+    let previousCount = content.filter(([a],i) => model.complete(model.get(film.slug),a,clipEnd(film,i))).length;
+    let nextFrame=0, flashTimer=0, milestone = '';
+    const panel = el('section','watch-panel');
+    panel.setAttribute('aria-label','Watch progress');
+    const bar=el('progress','watch-meter');bar.max=100;bar.setAttribute('aria-label','Full guide watched');
+    const header = el('div','watch-panel-head');
+    const count=el('span','watch-progress-count');
+    header.append(el('strong','','Your watch progress'),count);
+    const activity = el('p','watch-activity');
+    activity.setAttribute('role','status');
+    const confetti=el('span','watch-glow','✦');
+    confetti.setAttribute('aria-hidden','true');
+    const focus=el('p','watch-now');
+    const controls=el('div','watch-controls');
+    const play=button('Play clip','watch-play'), next=button('Next clip','watch-next'), full=button('Full video','watch-full');
+    const guidance=el('p','watch-privacy');
+    controls.append(play,next,full);
+    const menu=topicMenu(film,i => change(i,true));
+    panel.append(header,bar,activity,confetti,focus,controls,menu,guidance);
+    const caption=stage.querySelector('.film-load-controls');
+    if(caption) caption.after(panel); else stage.append(panel);
+
+    const pulse = text => {
+      milestone=text;
+      activity.textContent=text;
+      panel.classList.remove('watch-celebrate');
+      cancelAnimationFrame(nextFrame);
+      nextFrame=requestAnimationFrame(() => panel.classList.add('watch-celebrate'));
+      clearTimeout(flashTimer);
+      flashTimer=setTimeout(() => panel.classList.remove('watch-celebrate'),1300);
+    };
+    const paint = (collecting=false) => {
+      let parts=model.get(film.slug);
+      if (collecting && video.played.length) {
+        const runs=[];
+        for(let i=0;i<video.played.length;i++){
+          const a = Math.max(start,video.played.start(i));
+          const b = Math.min(end,video.played.end(i));
+          if(b>a) runs.push([a,b]);
+        }
+        if(runs.length) parts=model.mark(film.slug,runs,totalLength);
+      }
+      const total = model.seconds(parts,0,totalLength);
+      const done = content.filter(([a],i) => model.complete(parts,a,clipEnd(film,i))).length;
+      const percent = Math.min(100,Math.floor(total/totalLength*100));
+      bar.value=100*total/totalLength;
+      count.textContent=model.stamp(total)+' watched · '+percent+'%';
+      const bumped = [60,300,600,1200].filter(n=>previousSeconds<n && total>=n).at(-1);
+      if (bumped) pulse(Math.round(bumped/60)+' '+(bumped===60?'minute':'minutes')+' watched! Nice work.');
+      else if (done>previousCount) pulse(done === content.length ? 'Every chapter watched. Brilliant work!' : 'Chapter complete! '+done+' of '+content.length+' watched.');
+      else if (!milestone && activity.textContent!==done+' of '+content.length+' clips watched') activity.textContent=done+' of '+content.length+' clips watched';
+      previousSeconds=total;
+      previousCount=done;
+      guidance.textContent=model.persistent()
+        ? 'Only the parts you play count. Progress is saved in this browser.'
+        : 'Only the parts you play count. This browser cannot save progress.';
+      // Update ticks on state changes, not every video frame.
+      if (!collecting || bumped || done !== Number(menu.dataset.complete)) {
+        tickClips(menu,film,parts,current);
+        menu.dataset.complete=Number(done);
+      }
+    };
+    const flush = () => {
+      paint(true);
+      model.save();
+      lastSave=Date.now();
+    };
+    const seek = () => {
+      if (pending===null || !video.readyState || (!video.seekable.length && video.readyState<2)) return;
+      const point=pending;
+      try {video.currentTime=point;pending=null;} catch {}
+    };
+    const request = async at => {
+      pending=at;
+      if(prepare && !video.hasAttribute('src') && !await prepare()) return;
+      if(disposed || (pending !== null && pending !== at)) return;
+      seek();
+      video.play().catch(error => {
+        if(error.name!=='AbortError' && !disposed) announce('Press play on the video to start the selected clip.');
+      });
+    };
+    const describe = () => {
+      start=current===null ? 0 : content[current][0];
+      end=current===null ? totalLength : clipEnd(film,current);
+      heading.textContent=current===null ? film.title : content[current][1];
+      focus.textContent=current===null ? '' : 'Clip '+(current+1)+' of '+content.length+' · '+model.stamp(start)+' to '+model.stamp(end);
+      focus.hidden=current===null;
+      play.hidden=current===null;
+      next.hidden=current===null || current+1>=content.length;
+      full.hidden=current===null;
+      const launch=stage.querySelector('[data-action="load-full-video"]');
+      if(launch) launch.hidden=current!==null || video.hasAttribute('src');
+      play.textContent='Play clip';
+      paint();
+    };
+    function change(i,startPlaying) {
+      flush();
+      video.pause();
+      const here=video.currentTime;
+      current=i;
+      history.pushState(null,'',i===null ? film.href : clipLink(film,i));
+      describe();
+      if(startPlaying) request(i===null ? here : start);
+      video.focus({preventScroll:true});
+      video.scrollIntoView({block:'center',behavior:'instant'});
+    }
+    const onPlay = () => {
+      if(current!==null && (video.currentTime<start-.06 || video.currentTime>=end-.12)) {
+        pending=start;seek();
+      }
+    };
+    const onTime = () => {
+      if(disposed) return;
+      paint(true);
+      if(current!==null && !video.paused && pending===null && !video.seeking && video.currentTime>=end-.035) {
+        video.pause();
+        play.textContent='Replay clip';
+        announce('Reached the end of this clip.');
+      }
+      if(Date.now()-lastSave>2500){model.save();lastSave=Date.now();}
+    };
+    const onSeeking = () => {
+      if(current===null || disposed || pending!==null) return;
+      if(video.currentTime<start-.1 || video.currentTime>end+.15) {
+        video.pause();
+        pending = video.currentTime<start ? start : end-.1;
+        seek();
+      }
+    };
+    play.addEventListener('click',()=>request(start));
+    next.addEventListener('click',()=>{if(current!==null && current+1<content.length)change(current+1,true);});
+    full.addEventListener('click',()=>change(null,true));
+    video.addEventListener('loadedmetadata',seek);
+    video.addEventListener('canplay',seek);
+    video.addEventListener('play',onPlay);
+    video.addEventListener('timeupdate',onTime);
+    video.addEventListener('seeking',onSeeking);
+    video.addEventListener('pause',flush);
+    video.addEventListener('ended',flush);
+    window.addEventListener('pagehide',flush);
+    describe();
+    return {close:() => {
+      disposed=true; flush(); window.removeEventListener('pagehide',flush);
+      cancelAnimationFrame(nextFrame); clearTimeout(flashTimer);
+    }};
+  }
 
   const storageKey = 'hub-tutorial-progress-v1';
   let state = {version: 1, tasks: {}, last: {}};
@@ -247,7 +498,7 @@
     }
     return menu;
   }
-  function showFilm(film, focus) {
+  function showFilm(film, focus, clipIndex = null) {
     const {app, title} = film;
     const name = apps[app].name;
     document.title = title + ' | Fire & Security App Hub';
@@ -258,7 +509,8 @@
     open.rel = 'noopener noreferrer';
     open.setAttribute('aria-label', 'Open ' + name + ' in a new tab');
     top.append(link('← Tutorials', path(app)), open);
-    const heading = el('h1', '', title);
+    const longGuide = film.pinned && filmTopics[film.slug] && window.HubFilmProgress;
+    const heading = el('h1', '', clipIndex === null ? title : chapters[film.slug][clipIndex][1]);
     heading.id = 'film-title';
     const header = el('header', 'guided-task-heading');
     header.append(el('p', 'tutorial-eyebrow', name + ' / Video · ' + film.duration), heading);
@@ -346,7 +598,11 @@
         file.textContent = 'Playback failed. Open MP4 directly';
       });
     }
-    if (chapters[film.slug]) stage.append(chapterList(video, chapters[film.slug], prepare));
+    if (longGuide) {
+      const learning = filmLearning({film,stage,video,heading,prepare,clipIndex});
+      const release = releaseFilm;
+      releaseFilm = () => {learning.close(); release();};
+    } else if (chapters[film.slug]) stage.append(chapterList(video, chapters[film.slug], prepare));
     stage.append(description, tools);
     layout.append(stage);
     const others = films.filter(item => item.app === app && item !== film);
@@ -593,14 +849,19 @@
       if (target && focus) requestAnimationFrame(() => target.scrollIntoView({block: 'start'}));
       return;
     }
-    const [, requestedApp, taskId, requestedStep] = hash.split('/');
+    const [, requestedApp, taskId, requestedStep, selectedClip] = hash.split('/');
     const app = Object.hasOwn(apps, requestedApp) ? requestedApp : 'zone-sketch';
     root.dataset.app = app;
     root.replaceChildren();
     const film = taskId === 'video' && films.find(item => item.app === requestedApp && item.slug === requestedStep);
     const task = tasks[app].find(item => item.id === taskId);
     if (walkthroughs) walkthroughs.hidden = Boolean(film || task);
-    if (film) return showFilm(film, focus);
+    if (film) {
+      const clipIndex = /^[1-9]\d*$/.test(selectedClip || '') && film.pinned && filmTopics[film.slug] && window.HubFilmProgress
+        && Number(selectedClip) <= (chapters[film.slug]?.length || 0) ? Number(selectedClip)-1 : null;
+      return showFilm(film, focus, clipIndex);
+    }
+    paintPinned();
     if (!task) catalog(app, focus);
     else {
       const step = requestedStep === 'done' ? 'done' : /^\d+$/.test(requestedStep || '') ? Math.min(task.steps.length - 1, Math.max(0, Number(requestedStep) - 1)) : progress(app, task).cursor;
@@ -613,6 +874,7 @@
     reference.hidden = false;
   });
   window.addEventListener('afterprint', () => { reference.hidden = referenceWasHidden; });
+  installPinned();
   window.addEventListener('hashchange', () => render(true));
   render(false);
 })();

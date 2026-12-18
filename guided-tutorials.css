@@ -476,3 +476,46 @@
 #guided-tutorials .film-load-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 12px; }
 #guided-tutorials .film-load-controls .film-load-status { margin: 0; color: #bdcdd8; font-size: 14px; }
 #guided-tutorials .film-load-controls button:disabled { opacity: .65; cursor: wait; }
+
+/* Public video library: three full guides, with bounded chapters and local watch progress. */
+#tutorial-walkthroughs .tutorial-walkthrough-list { grid-template-columns: repeat(3,minmax(0,1fr)); align-items:start; }
+#tutorial-walkthroughs .watch-card { min-width:0; background:#10212e; border:1px solid #345163; border-radius:14px; padding:10px; }
+#tutorial-walkthroughs .watch-card .tutorial-walkthrough-card { min-height:109px; padding:8px; border-color:transparent; }
+#tutorial-walkthroughs .watch-card .tutorial-walkthrough-card:hover { border-color:#70d9f2; }
+#tutorial-walkthroughs .watch-series { font-size:13px; color:#b0f270; }
+#tutorial-walkthroughs .watch-card-progress, #tutorial-walkthroughs .watch-privacy, #guided-tutorials .watch-privacy { font-size:12px; color:#b7ccd7; margin:8px 0; }
+.tutorial-page .watch-meter { display:block; appearance:none; width:100%; height:8px; border:0; border-radius:12px; background:#28444f; color:#b0f270; accent-color:#b0f270; overflow:hidden; }
+.tutorial-page .watch-meter::-webkit-progress-bar { background:#28444f; border-radius:12px; }
+.tutorial-page .watch-meter::-webkit-progress-value { background:linear-gradient(90deg,#65d3e7,#b0f270); border-radius:12px; }
+.tutorial-page .watch-meter::-moz-progress-bar { background:linear-gradient(90deg,#65d3e7,#b0f270); border-radius:12px; }
+.tutorial-page .watch-topics { margin-top:8px; border:1px solid #375466; border-radius:10px; }
+.tutorial-page .watch-topics > summary, .tutorial-page .watch-topic > summary { cursor:pointer; min-height:44px; padding:12px; box-sizing:border-box; font-weight:700; }
+.tutorial-page .watch-topics > summary { color:#b0f270; }
+.tutorial-page .watch-topic { margin:0 7px 7px; border:1px solid #344a59; border-radius:7px; }
+.tutorial-page .watch-topic > summary { color:#eaf5f9; font-size:14px; }
+.tutorial-page .watch-topic a.watch-clip-link { display:grid; grid-template-columns:2.75rem minmax(0,1fr) auto auto; gap:6px; min-height:44px; align-items:center; padding:6px 8px; border:0; border-top:1px solid #314752; border-radius:0; text-decoration:none; background:transparent; color:#eaf5f9; font-size:14px; }
+.tutorial-page .watch-topic a.watch-clip-link:is(:hover,[aria-current]) { background:#203847; }
+.tutorial-page .watch-topic .watch-clip-link [hidden] { display:none !important; }
+.tutorial-page .watch-topic .watch-stamp { color:#8ce1ee; font-variant-numeric:tabular-nums; }
+.tutorial-page .watch-topic .watch-length { color:#aebfcc; font-variant-numeric:tabular-nums; font-size:11px; }
+.tutorial-page .watch-topic .watch-clip-tick { color:#b0f270; }
+.tutorial-page .watch-topic :is(a,summary):focus-visible, .tutorial-page .watch-topics > summary:focus-visible { outline:2px solid #b0f270; outline-offset:1px; }
+#guided-tutorials .watch-panel { margin:12px 0 0; position:relative; background:#10212e; border:1px solid #385563; border-radius:13px; padding:12px; }
+#guided-tutorials .watch-meter { margin:10px 0 8px; }
+#guided-tutorials .watch-panel-head { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:4px 10px; }
+#guided-tutorials .watch-progress-count, #guided-tutorials .watch-activity, #guided-tutorials .watch-now { font-size:13px; color:#c7dce7; margin:0 0 6px; }
+#guided-tutorials .watch-controls { display:flex; flex-wrap:wrap; gap:8px; }
+#guided-tutorials .watch-controls button { min-height:44px; color:#ecf7fa; border:1px solid #547283; border-radius:8px; background:#1b3442; padding:8px 12px; font:inherit; font-weight:650; cursor:pointer; }
+#guided-tutorials button[data-action="watch-play"] { background:#b0f270; color:#10212e; border-color:#b0f270; }
+#guided-tutorials .watch-glow { position:absolute; right:20px; top:44px; color:#fbd771; opacity:0; pointer-events:none; }
+#guided-tutorials .watch-celebrate { border-color:#f2cf65; background:#192936; }
+#guided-tutorials .watch-celebrate .watch-activity { color:#ffe08b; font-weight:700; }
+#guided-tutorials .watch-celebrate .watch-glow { opacity:1; }
+@media (prefers-reduced-motion:no-preference) {
+  #guided-tutorials .watch-celebrate .watch-glow { animation:hubWatchPop 1.1s ease-out both; }
+}
+@keyframes hubWatchPop { 0% { transform:scale(.6); opacity:0; } 26% { transform:scale(1.35); opacity:1; } 100% { transform:scale(1); opacity:.75; } }
+@media (max-width:860px) {
+  #tutorial-walkthroughs .tutorial-walkthrough-list { grid-template-columns:1fr; }
+  #tutorial-walkthroughs .watch-card .tutorial-walkthrough-card { grid-template-columns:minmax(74px,21%) minmax(0,1fr); min-height:0; }
+}
