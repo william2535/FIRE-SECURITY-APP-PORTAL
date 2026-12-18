@@ -188,7 +188,11 @@
       group.dataset.topicLimit=String(limit);
       group.dataset.topicName=name;
       const summary=el('summary');
-      summary.append(el('span','watch-topic-name',name),el('small','watch-topic-count','0/'+(limit-first)),watchRing());
+      const clipCount = limit-first;
+      const meta = el('span','watch-topic-meta');
+      const totalXP = el('small','watch-topic-xp',formatXP(clipCount*xpPerClip)+' total');
+      meta.append(el('small','watch-topic-count','0/'+clipCount),totalXP);
+      summary.append(el('span','watch-topic-name',name),meta,watchRing());
       group.append(summary);
       for (let i=first;i<limit;i++) {
         const [seconds,title] = steps[i];

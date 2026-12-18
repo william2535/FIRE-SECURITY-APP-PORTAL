@@ -720,3 +720,16 @@
 :is(#tutorial-walkthroughs, #guided-tutorials) .watch-rank img.watch-rank-ladder-icon {
   width: 24px; height: 24px;
 }
+
+/* Keep the section reward beside its completion count, even when collapsed. */
+.tutorial-page .watch-topic-meta {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+}
+.tutorial-page .watch-topic-xp {
+  color: #ffde79;
+  font-size: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
