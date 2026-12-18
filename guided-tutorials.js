@@ -561,6 +561,43 @@
     }
     return menu;
   }
+  // Keep the chosen pace when moving between clips and full guides.
+  const filmSpeeds = [1, 1.5, 2];
+  let filmSpeed = 1;
+  function filmSpeedControls(video) {
+    const group = el('div', 'film-speeds');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Playback speed');
+    const options = filmSpeeds.map(speed => {
+      const control = button(speed + '×', 'film-speed');
+      control.dataset.speed = speed;
+      control.addEventListener('click', () => {
+        filmSpeed = speed;
+        apply();
+      });
+      group.append(control);
+      return [speed, control];
+    });
+    const paint = () => {
+      for (const [speed, control] of options) {
+        control.setAttribute('aria-pressed', String(video.playbackRate === speed));
+      }
+    };
+    const apply = () => {
+      video.defaultPlaybackRate = filmSpeed;
+      video.playbackRate = filmSpeed;
+      paint();
+    };
+    video.addEventListener('loadedmetadata', apply);
+    video.addEventListener('ratechange', () => {
+      // A freshly attached source can emit a reset before its metadata arrives.
+      if (video.readyState && filmSpeeds.includes(video.playbackRate)) filmSpeed = video.playbackRate;
+      paint();
+    });
+    apply();
+    return group;
+  }
+
   function showFilm(film, focus, clipIndex = null) {
     const {app, title} = film;
     const name = apps[app].name;
@@ -576,13 +613,15 @@
     const heading = el('h1', '', clipIndex === null ? title : chapters[film.slug][clipIndex][1]);
     heading.id = 'film-title';
     const header = el('header', 'guided-task-heading');
-    header.append(el('p', 'tutorial-eyebrow', name + ' / Video · ' + film.duration), heading);
+    const titleRow = el('div', 'film-title-row');
+    header.append(el('p', 'tutorial-eyebrow', name + ' / Video · ' + film.duration), titleRow);
     const layout = el('div', 'film-layout');
     const stage = el('figure', 'film-stage');
     const video = el('video');
     video.controls = true;
     video.playsInline = true;
     video.preload = 'none';
+    titleRow.append(heading, filmSpeedControls(video));
     video.poster = film.poster;
     if (!film.parts) video.src = film.src;
     else video.controls = false;

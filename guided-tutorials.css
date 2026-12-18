@@ -543,3 +543,20 @@
 }
 #tutorial-walkthroughs .watch-ring { color:#72dce9; }
 #tutorial-walkthroughs .watch-ring[data-complete="true"], #tutorial-walkthroughs .watch-ring-check { color:#b0f270; }
+
+/* Keep the three speeds beside the title, clear of native video controls. */
+#guided-tutorials .film-title-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px;
+}
+#guided-tutorials .film-title-row h1 { margin: 0; overflow-wrap: anywhere; }
+#guided-tutorials .film-speeds {
+  display: flex; gap: 2px; align-items: center;
+}
+#guided-tutorials .film-speeds button {
+  min-inline-size: 42px; min-block-size: 44px; padding: 0 4px; border: 0; border-radius: 7px;
+  background: transparent; color: #c9dce6; font: inherit; font-size: 13px;
+  font-weight: 750; cursor: pointer; white-space: nowrap;
+}
+#guided-tutorials .film-speeds button:hover { background: #172c38; color: #fff; }
+#guided-tutorials .film-speeds button[aria-pressed="true"] { background: #ffde69; color: #141a1c; }
+#guided-tutorials .film-speeds button:focus-visible { outline: 2px solid #91e4f2; outline-offset: 2px; }
