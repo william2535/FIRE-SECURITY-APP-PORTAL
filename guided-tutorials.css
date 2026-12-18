@@ -579,3 +579,7 @@
 #tutorial-walkthroughs[data-app]:not([data-app="all"]) .tutorial-walkthrough-list {
   grid-template-columns: minmax(0, 1fr); max-width: 680px;
 }
+
+/* Hash navigation moves assistive focus to this non-interactive heading.
+   Keep the visible keyboard ring on the app tiles and other controls. */
+#tutorial-walkthroughs-title[tabindex="-1"]:focus { outline: none; }
