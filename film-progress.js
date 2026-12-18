@@ -42,6 +42,8 @@
     const s = Math.max(0,Math.floor(t));
     return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
   };
-  const complete = (ranges, a, b) => b > a && seconds(ranges,a,b) >= (b-a)*.95;
-  globalThis.HubFilmProgress = {tidy, seconds, get, mark, save, stamp, complete, persistent: () => persistent};
+  // Allow a fraction of a second for the native player's frame/timestamp rounding.
+  const fraction = (ranges, a, b) => b > a ? Math.min(1,seconds(ranges,a,b)/(b-a)) : 0;
+  const complete = (ranges, a, b) => b > a && (b-a)-seconds(ranges,a,b) <= Math.min(.12,(b-a)*.01);
+  globalThis.HubFilmProgress = {tidy, seconds, get, mark, save, stamp, fraction, complete, persistent: () => persistent};
 })();

@@ -70,6 +70,35 @@
   const clipEnd = (film,i) => chapters[film.slug][i+1]?.[0] || filmTopics[film.slug].duration;
   const pinned = [];
   let seriesLabel;
+  function watchRing() {
+    const ring=el('span','watch-ring');
+    ring.setAttribute('role','progressbar');
+    ring.setAttribute('aria-valuemin','0');
+    ring.setAttribute('aria-valuemax','100');
+    ring.setAttribute('aria-valuenow','0');
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 26 26');
+    svg.setAttribute('aria-hidden','true');
+    for(const name of ['watch-ring-track','watch-ring-fill']) {
+      const c=document.createElementNS(ns,'circle');
+      c.setAttribute('cx','13');c.setAttribute('cy','13');c.setAttribute('r','10');
+      c.setAttribute('pathLength','100');c.setAttribute('class',name);
+      svg.append(c);
+    }
+    ring.append(svg,el('span','watch-ring-check','✓'));
+    return ring;
+  }
+  function paintRing(node,fraction,complete,description) {
+    const percent=complete ? 100 : Math.max(0,Math.min(99.9,fraction*100));
+    const value=String(Math.floor(percent));
+    if(node.dataset.complete!==String(complete)) node.dataset.complete=String(complete);
+    if(node.getAttribute('aria-valuenow')!==value) node.setAttribute('aria-valuenow',value);
+    const label=description+' · '+value+'% watched';
+    if(node.getAttribute('aria-label')!==label) node.setAttribute('aria-label',label);
+    if(node.title!==label) node.title=label;
+    node.style.setProperty('--watch-ring-offset',String(100-percent));
+  }
   function topicMenu(film, choose) {
     const progress = window.HubFilmProgress;
     const groupData = filmTopics[film.slug];
@@ -80,16 +109,19 @@
     groupData.groups.forEach(([first, name], groupIndex) => {
       const limit = groupData.groups[groupIndex+1]?.[0] ?? steps.length;
       const group = el('details','watch-topic');
-      group.append(el('summary','',name + ' · ' + (limit-first)));
+      group.dataset.topicFirst=String(first);
+      group.dataset.topicLimit=String(limit);
+      group.dataset.topicName=name;
+      const summary=el('summary');
+      summary.append(el('span','watch-topic-name',name),el('small','watch-topic-count','0/'+(limit-first)),watchRing());
+      group.append(summary);
       for (let i=first;i<limit;i++) {
         const [seconds,title] = steps[i];
         const item = link('',clipLink(film,i),'watch-clip-link');
         item.dataset.clip = String(i);
         item.append(el('small','watch-stamp',progress.stamp(seconds)),el('span','watch-clip-name',title),
           el('small','watch-length',progress.stamp(clipEnd(film,i)-seconds)));
-        const tick = el('small','watch-clip-tick','✓');
-        tick.title = 'Watched'; tick.setAttribute('aria-label','Watched');
-        item.append(tick);
+        item.append(watchRing());
         if (choose) item.addEventListener('click',e => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
           e.preventDefault();
@@ -105,11 +137,23 @@
   }
   function tickClips(menu,film,parts,current) {
     const model = window.HubFilmProgress;
-    menu.querySelectorAll('[data-clip]').forEach(item => {
-      const i=Number(item.dataset.clip);
-      item.querySelector('.watch-clip-tick').hidden = !model.complete(parts,chapters[film.slug][i][0],clipEnd(film,i));
-      if (current === i) item.setAttribute('aria-current','true');
-      else item.removeAttribute('aria-current');
+    menu.querySelectorAll('[data-topic-first]').forEach(group => {
+      const first=Number(group.dataset.topicFirst), limit=Number(group.dataset.topicLimit);
+      let done=0;
+      group.querySelectorAll('[data-clip]').forEach(item => {
+        const i=Number(item.dataset.clip);
+        const [start,title]=chapters[film.slug][i];
+        const end=clipEnd(film,i);
+        const complete=model.complete(parts,start,end);
+        if(complete) done++;
+        paintRing(item.querySelector('.watch-ring'),model.fraction(parts,start,end),complete,title);
+        if (current === i) item.setAttribute('aria-current','true');
+        else item.removeAttribute('aria-current');
+      });
+      const count=done+'/'+(limit-first);
+      const counter=group.querySelector('.watch-topic-count');
+      if(counter.textContent!==count) counter.textContent=count;
+      paintRing(group.querySelector('summary .watch-ring'),model.fraction(parts,chapters[film.slug][first][0],clipEnd(film,limit-1)),done===limit-first,group.dataset.topicName);
     });
   }
   function paintPinned() {
@@ -159,7 +203,7 @@
     let start = -1, end = totalLength, pending = null, disposed = false, lastSave=0;
     let previousSeconds = model.seconds(model.get(film.slug),0,totalLength);
     let previousCount = content.filter(([a],i) => model.complete(model.get(film.slug),a,clipEnd(film,i))).length;
-    let nextFrame=0, flashTimer=0, milestone = '';
+    let nextFrame=0, flashTimer=0, boundaryTimer=0, milestone = '';
     const panel = el('section','watch-panel');
     panel.setAttribute('aria-label','Watch progress');
     const bar=el('progress','watch-meter');bar.max=100;bar.setAttribute('aria-label','Full guide watched');
@@ -171,12 +215,15 @@
     const confetti=el('span','watch-glow','✦');
     confetti.setAttribute('aria-hidden','true');
     const focus=el('p','watch-now');
+    const activeRing=watchRing();
+    const clipHighlight=el('div','watch-now-group');
+    clipHighlight.append(activeRing,focus);
     const controls=el('div','watch-controls');
     const play=button('Play clip','watch-play'), next=button('Next clip','watch-next'), full=button('Full video','watch-full');
     const guidance=el('p','watch-privacy');
     controls.append(play,next,full);
     const menu=topicMenu(film,i => change(i,true));
-    panel.append(header,bar,activity,confetti,focus,controls,menu,guidance);
+    panel.append(header,bar,activity,confetti,clipHighlight,controls,menu,guidance);
     const caption=stage.querySelector('.film-load-controls');
     if(caption) caption.after(panel); else stage.append(panel);
 
@@ -214,12 +261,13 @@
       guidance.textContent=model.persistent()
         ? 'Only the parts you play count. Progress is saved in this browser.'
         : 'Only the parts you play count. This browser cannot save progress.';
-      // Update ticks on state changes, not every video frame.
-      if (!collecting || bumped || done !== Number(menu.dataset.complete)) {
+      if(current!==null) paintRing(activeRing,model.fraction(parts,start,end),model.complete(parts,start,end),content[current][1]);
+      if (!collecting || menu.open || bumped || done !== Number(menu.dataset.complete)) {
         tickClips(menu,film,parts,current);
         menu.dataset.complete=Number(done);
       }
     };
+    menu.addEventListener('toggle',()=>{if(menu.open) paint();});
     const flush = () => {
       paint(true);
       model.save();
@@ -244,7 +292,7 @@
       end=current===null ? totalLength : clipEnd(film,current);
       heading.textContent=current===null ? film.title : content[current][1];
       focus.textContent=current===null ? '' : 'Clip '+(current+1)+' of '+content.length+' · '+model.stamp(start)+' to '+model.stamp(end);
-      focus.hidden=current===null;
+      clipHighlight.hidden=current===null;
       play.hidden=current===null;
       next.hidden=current===null || current+1>=content.length;
       full.hidden=current===null;
@@ -264,6 +312,22 @@
       video.focus({preventScroll:true});
       video.scrollIntoView({block:'center',behavior:'instant'});
     }
+    const checkBoundary = () => {
+      clearTimeout(boundaryTimer);
+      if(disposed || current===null || video.paused || pending!==null || video.seeking) return;
+      const remaining=end-video.currentTime;
+      if(remaining<=.014){
+        video.pause();
+        if(video.currentTime>end+.03){
+          pending=Math.max(start,end-.035);
+          seek();
+        }
+        play.textContent='Replay clip';
+        announce('Clip ended. Choose Next clip when you’re ready.');
+      } else {
+        boundaryTimer=setTimeout(checkBoundary,Math.min(180,Math.max(8,remaining*1000/(video.playbackRate||1))));
+      }
+    };
     const onPlay = () => {
       if(current!==null && (video.currentTime<start-.06 || video.currentTime>=end-.12)) {
         pending=start;seek();
@@ -272,11 +336,7 @@
     const onTime = () => {
       if(disposed) return;
       paint(true);
-      if(current!==null && !video.paused && pending===null && !video.seeking && video.currentTime>=end-.035) {
-        video.pause();
-        play.textContent='Replay clip';
-        announce('Reached the end of this clip.');
-      }
+      checkBoundary();
       if(Date.now()-lastSave>2500){model.save();lastSave=Date.now();}
     };
     const onSeeking = () => {
@@ -294,6 +354,9 @@
     video.addEventListener('canplay',seek);
     video.addEventListener('play',onPlay);
     video.addEventListener('timeupdate',onTime);
+    video.addEventListener('playing',checkBoundary);
+    video.addEventListener('ratechange',checkBoundary);
+    video.addEventListener('seeked',checkBoundary);
     video.addEventListener('seeking',onSeeking);
     video.addEventListener('pause',flush);
     video.addEventListener('ended',flush);
@@ -301,7 +364,7 @@
     describe();
     return {close:() => {
       disposed=true; flush(); window.removeEventListener('pagehide',flush);
-      cancelAnimationFrame(nextFrame); clearTimeout(flashTimer);
+      cancelAnimationFrame(nextFrame); clearTimeout(flashTimer); clearTimeout(boundaryTimer);
     }};
   }
 

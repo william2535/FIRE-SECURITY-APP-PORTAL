@@ -519,3 +519,27 @@
   #tutorial-walkthroughs .tutorial-walkthrough-list { grid-template-columns:1fr; }
   #tutorial-walkthroughs .watch-card .tutorial-walkthrough-card { grid-template-columns:minmax(74px,21%) minmax(0,1fr); min-height:0; }
 }
+
+/* A ring per chapter and topic. Percentage comes from actual playback ranges. */
+.tutorial-page .watch-ring { display:inline-grid; place-items:center; width:23px; height:23px; flex:none; position:relative; vertical-align:middle; color:#72dce9; }
+.tutorial-page .watch-ring svg { display:block; width:100%; height:100%; transform:rotate(-90deg); }
+.tutorial-page .watch-ring circle { fill:none; stroke-width:3; }
+.tutorial-page .watch-ring-track { stroke:#4a6572; }
+.tutorial-page .watch-ring-fill { stroke:currentColor; stroke-linecap:butt; stroke-dasharray:100 100; stroke-dashoffset:var(--watch-ring-offset,100); }
+.tutorial-page .watch-ring-check { position:absolute; inset:0; display:none; font-size:11px; line-height:1; place-items:center; }
+.tutorial-page .watch-ring[data-complete="true"] { color:#b0f270; }
+.tutorial-page .watch-ring[data-complete="true"] .watch-ring-check { display:grid; }
+.tutorial-page .watch-topic > summary { list-style:none; display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:7px; align-items:center; }
+.tutorial-page .watch-topic > summary::-webkit-details-marker { display:none; }
+.tutorial-page .watch-topic > summary::before { content:"▸"; color:#8ce1ee; }
+.tutorial-page .watch-topic[open] > summary::before { content:"▾"; }
+.tutorial-page .watch-topic .watch-topic-name { color:#edf7fa; }
+.tutorial-page .watch-topic-count { font-variant-numeric:tabular-nums; color:#bad0dc; font-size:11px; }
+#guided-tutorials .watch-now-group { display:flex; align-items:center; gap:8px; margin:7px 0; }
+#guided-tutorials .watch-now-group[hidden] { display:none !important; }
+#guided-tutorials .watch-now-group .watch-now { margin:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .tutorial-page .watch-ring-fill { transition:stroke-dashoffset 170ms linear; }
+}
+#tutorial-walkthroughs .watch-ring { color:#72dce9; }
+#tutorial-walkthroughs .watch-ring[data-complete="true"], #tutorial-walkthroughs .watch-ring-check { color:#b0f270; }
