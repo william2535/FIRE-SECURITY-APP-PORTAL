@@ -568,3 +568,21 @@
   display: block; margin-top: 7px; color: #b0f270; font-weight: 750;
 }
 #tutorial-walkthroughs .tutorial-walkthrough-card:hover .watch-full-link { text-decoration: underline; }
+
+#tutorial-walkthroughs h1 {
+  margin: 0 0 8px; font-size: clamp(27px, 4vw, 38px); line-height: 1.13;
+}
+#tutorial-walkthroughs .video-app-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 10px; }
+#tutorial-walkthroughs .video-app-tabs[hidden], #tutorial-walkthroughs .watch-card[hidden] { display: none !important; }
+#tutorial-walkthroughs .video-app-tabs a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px;
+  border: 1px solid #375466; border-radius: 8px; background: #10212e; color: #eff7fa;
+  font-size: 14px; font-weight: 750; text-decoration: none;
+}
+#tutorial-walkthroughs .video-app-tabs a[aria-current] {
+  color: #10212e; background: #b0f270; border-color: #b0f270;
+}
+#tutorial-walkthroughs .video-app-tabs a:focus-visible { outline: 2px solid #72dce9; outline-offset: 2px; }
+#tutorial-walkthroughs[data-app]:not([data-app="all"]) .tutorial-walkthrough-list {
+  grid-template-columns: minmax(0, 1fr); max-width: 680px;
+}
