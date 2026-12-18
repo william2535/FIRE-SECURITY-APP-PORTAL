@@ -150,6 +150,12 @@
     if(node.title!==label) node.title=label;
     node.style.setProperty('--watch-ring-offset',String(100-percent));
   }
+  function paintClipXP(badge,complete) {
+    const label = (complete ? '' : '+') + formatXP(xpPerClip);
+    if (badge.textContent !== label) badge.textContent = label;
+    badge.dataset.earned=String(complete);
+    badge.setAttribute('aria-label',formatXP(xpPerClip)+(complete ? ' earned' : ' on completion'));
+  }
   function topicMenu(film, choose) {
     const progress = window.HubFilmProgress;
     const groupData = filmTopics[film.slug];
@@ -170,8 +176,10 @@
         const [seconds,title] = steps[i];
         const item = link('',clipLink(film,i),'watch-clip-link');
         item.dataset.clip = String(i);
-        item.append(el('small','watch-stamp',progress.stamp(seconds)),el('span','watch-clip-name',title),
-          el('small','watch-length',progress.stamp(clipEnd(film,i)-seconds)));
+        const meta = el('span','watch-clip-meta');
+        meta.append(el('small','watch-length',progress.stamp(clipEnd(film,i)-seconds)),
+          el('small','watch-clip-xp','+'+formatXP(xpPerClip)));
+        item.append(el('small','watch-stamp',progress.stamp(seconds)),el('span','watch-clip-name',title),meta);
         item.append(watchRing());
         if (choose) item.addEventListener('click',e => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
@@ -197,6 +205,7 @@
         const end=clipEnd(film,i);
         const complete=model.complete(parts,start,end);
         if(complete) done++;
+        paintClipXP(item.querySelector('.watch-clip-xp'),complete);
         paintRing(item.querySelector('.watch-ring'),model.fraction(parts,start,end),complete,title);
         if (current === i) item.setAttribute('aria-current','true');
         else item.removeAttribute('aria-current');
@@ -275,7 +284,8 @@
     const focus=el('p','watch-now');
     const activeRing=watchRing();
     const clipHighlight=el('div','watch-now-group');
-    clipHighlight.append(activeRing,focus);
+    const activeXP=el('small','watch-clip-xp');
+    clipHighlight.append(activeRing,focus,activeXP);
     const controls=el('div','watch-controls');
     const play=button('Play clip','watch-play'), next=button('Next clip','watch-next'), full=button('Full video','watch-full');
     const guidance=el('p','watch-privacy');
@@ -323,7 +333,11 @@
       guidance.textContent=model.persistent()
         ? 'Only the parts you play count. Progress is saved in this browser.'
         : 'Only the parts you play count. This browser cannot save progress.';
-      if(current!==null) paintRing(activeRing,model.fraction(parts,start,end),model.complete(parts,start,end),content[current][1]);
+      if(current!==null) {
+        const complete=model.complete(parts,start,end);
+        paintClipXP(activeXP,complete);
+        paintRing(activeRing,model.fraction(parts,start,end),complete,content[current][1]);
+      }
       if (!collecting || menu.open || bumped || done !== Number(menu.dataset.complete)) {
         tickClips(menu,film,parts,current);
         menu.dataset.complete=Number(done);
