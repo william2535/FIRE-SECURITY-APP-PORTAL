@@ -56,10 +56,23 @@
   const maxXP = totalClips*xpPerClip;
   const formatXP = xp => xp.toLocaleString('en-GB')+' XP';
   const watchRanks = [
-    [0, 'Rookie'], [250, 'Explorer'], [750, 'Pathfinder'],
-    [1750, 'Deep Diver'], [3500, 'Trailblazer'], [maxXP, 'Marathon']
+    [0, 'Bit Borrower', 'bit-borrower', 'Anybody got a PZ2?'],
+    [250, 'Beep Patrol', 'beep-patrol', 'Which one’s chirping?'],
+    [750, 'Cable Goblin', 'cable-goblin', 'Just one more metre.'],
+    [1750, 'Ohm Ranger', 'ohm-ranger', 'It’s never the resistor.'],
+    [3500, 'Tamper Tamer', 'tamper-tamer', 'Only goes off at 3am.'],
+    [maxXP, 'Panel Whisperer', 'panel-whisperer', 'It behaved when I looked.']
   ];
   let libraryRank;
+  let refreshFilmRank;
+  const rankIconPath = slug => 'assets/tutorials/ranks/'+slug+'.svg';
+  function rankIcon(className, size) {
+    const icon = el('img',className);
+    icon.alt='';
+    icon.width=size;
+    icon.height=size;
+    return icon;
+  }
   function watchRank() {
     const model = window.HubFilmProgress;
     const clips = Object.keys(filmTopics).reduce((sum,slug) => {
@@ -73,8 +86,7 @@
   function rankBadge() {
     const details = el('details','watch-rank');
     const summary = el('summary');
-    const mark = el('span','watch-rank-mark','✦');
-    mark.setAttribute('aria-hidden','true');
+    const mark = rankIcon('watch-rank-mark',34);
     const label = el('span','watch-rank-label','Rank 1');
     const name = el('strong','watch-rank-name');
     const identity = el('span','watch-rank-identity');
@@ -83,17 +95,20 @@
     const information = el('div','watch-rank-detail');
     const total = el('p','watch-rank-total');
     const next = el('p','watch-rank-next');
+    const motto = el('p','watch-rank-motto');
     const meter = el('progress','watch-meter');
     meter.max = 100;
     meter.setAttribute('aria-label','Progress to next watch rank');
     const ladder = el('ol','watch-rank-ladder');
-    const rows = watchRanks.map(([xp,title]) => {
+    const rows = watchRanks.map(([xp,title,slug]) => {
       const row = el('li');
-      row.append(el('span','',title),el('small','',formatXP(xp)));
+      const patch = rankIcon('watch-rank-ladder-icon',24);
+      patch.src=rankIconPath(slug);
+      row.append(patch,el('span','',title),el('small','',formatXP(xp)));
       ladder.append(row);
       return row;
     });
-    information.append(total,meter,next,ladder,
+    information.append(total,motto,meter,next,ladder,
       el('p','watch-rank-note','Earn 50 XP per completed clip across all three apps. Full videos count towards the same clips. No XP for repeats.'));
     details.append(summary,information);
     details.addEventListener('keydown', e => {
@@ -107,7 +122,10 @@
       const key = xp;
       if (version===key) return;
       version=key;
-      const [from,title]=watchRanks[index];
+      const [from,title,slug,joke]=watchRanks[index];
+      const path=rankIconPath(slug);
+      if(mark.getAttribute('src')!==path) mark.src=path;
+      motto.textContent='“'+joke+'”';
       label.textContent='Rank '+(index+1);
       name.textContent=title;
       total.textContent=formatXP(xp)+' · '+clips+'/'+totalClips+' clips';
@@ -304,7 +322,7 @@
       clearTimeout(flashTimer);
       flashTimer=setTimeout(() => panel.classList.remove('watch-celebrate'),1300);
     };
-    const paint = (collecting=false) => {
+    const paint = (collecting=false,quiet=false) => {
       let parts=model.get(film.slug);
       if (collecting && video.played.length) {
         const runs=[];
@@ -323,9 +341,9 @@
       const bumped = [60,300,600,1200].filter(n=>previousSeconds<n && total>=n).at(-1);
       const overall = watchRank();
       rank.paint(overall);
-      if (overall.index>previousRank) pulse('Rank up! You’re now '+watchRanks[overall.index][1]+'.');
-      else if (done>previousCount) pulse('+'+formatXP((done-previousCount)*xpPerClip)+' · '+(done === content.length ? 'Every chapter watched!' : 'Chapter complete!'));
-      else if (bumped) pulse(Math.round(bumped/60)+' '+(bumped===60?'minute':'minutes')+' watched! Nice work.');
+      if (!quiet && overall.index>previousRank) pulse('Rank up! You’re now '+watchRanks[overall.index][1]+'.');
+      else if (!quiet && done>previousCount) pulse('+'+formatXP((done-previousCount)*xpPerClip)+' · '+(done === content.length ? 'Every chapter watched!' : 'Chapter complete!'));
+      else if (!quiet && bumped) pulse(Math.round(bumped/60)+' '+(bumped===60?'minute':'minutes')+' watched! Nice work.');
       else if (!milestone && activity.textContent!==done+' of '+content.length+' clips watched') activity.textContent=done+' of '+content.length+' clips watched';
       previousSeconds=total;
       previousCount=done;
@@ -438,7 +456,9 @@
     video.addEventListener('ended',flush);
     window.addEventListener('pagehide',flush);
     describe();
+    refreshFilmRank=()=>paint(false,true);
     return {close:() => {
+      refreshFilmRank=undefined;
       disposed=true; flush(); window.removeEventListener('pagehide',flush);
       cancelAnimationFrame(nextFrame); clearTimeout(flashTimer); clearTimeout(boundaryTimer);
     }};
@@ -722,6 +742,11 @@
     if (focus && !appTabs.contains(document.activeElement)) focusHeading(document.getElementById('tutorial-walkthroughs-title'), walkthroughs);
   }
   installPinned();
+  window.addEventListener('storage',e => {
+    if (!window.HubFilmProgress?.syncOtherTab(e)) return;
+    paintPinned();
+    refreshFilmRank?.();
+  });
   window.addEventListener('hashchange', () => render(true));
   render(false);
 })();

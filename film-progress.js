@@ -30,6 +30,13 @@
     if (!allowed.has(id)) return [];
     return state[id] = tidy([...get(id),...spans],max);
   };
+  // A sibling tab can save while this tab has unsaved playback. Merge without writing back.
+  const syncOtherTab = event => {
+    if (event.key !== key || event.storageArea !== localStorage || event.newValue === null) return false;
+    const saved = read();
+    for (const id of allowed) state[id] = tidy([...(state[id] || []),...tidy(saved[id])]);
+    return true;
+  };
   const save = () => {
     if (!persistent) return false;
     const saved = read();
@@ -45,5 +52,5 @@
   // Allow a fraction of a second for the native player's frame/timestamp rounding.
   const fraction = (ranges, a, b) => b > a ? Math.min(1,seconds(ranges,a,b)/(b-a)) : 0;
   const complete = (ranges, a, b) => b > a && (b-a)-seconds(ranges,a,b) <= Math.min(.12,(b-a)*.01);
-  globalThis.HubFilmProgress = {tidy, seconds, get, mark, save, stamp, fraction, complete, persistent: () => persistent};
+  globalThis.HubFilmProgress = {tidy, seconds, get, mark, save, stamp, fraction, complete, syncOtherTab, persistent: () => persistent};
 })();

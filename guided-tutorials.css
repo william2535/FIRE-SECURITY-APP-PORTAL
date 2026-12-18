@@ -699,3 +699,13 @@
   color: #b0f270;
 }
 #guided-tutorials .watch-now-group { flex-wrap: wrap; }
+
+/* Field patches stay legible without expanding the header beyond a narrow phone. */
+.tutorial-page .watch-rank-mark,
+.tutorial-page .watch-rank-ladder-icon { object-fit: contain; flex: none; }
+.tutorial-page .watch-rank-ladder li > span { flex: 1; }
+.tutorial-page .watch-rank-ladder li > small { white-space: nowrap; }
+:is(#tutorial-walkthroughs, #guided-tutorials) .watch-rank-detail .watch-rank-motto {
+  color: #aeb9ac;
+  font-style: italic;
+}
