@@ -709,3 +709,14 @@
   color: #aeb9ac;
   font-style: italic;
 }
+:is(#tutorial-walkthroughs, #guided-tutorials) .watch-rank img {
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 0;
+}
+:is(#tutorial-walkthroughs, #guided-tutorials) .watch-rank img.watch-rank-mark {
+  width: 34px; height: 34px;
+}
+:is(#tutorial-walkthroughs, #guided-tutorials) .watch-rank img.watch-rank-ladder-icon {
+  width: 24px; height: 24px;
+}
