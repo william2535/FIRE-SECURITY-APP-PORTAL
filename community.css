@@ -372,3 +372,97 @@
     transition: none;
   }
 }
+
+/* Community contributions, using the existing dark card and mint accent. */
+.community-contribute {
+  margin-top: 36px;
+}
+.community-contribute-heading {
+  max-width: 640px;
+  margin-bottom: 18px;
+}
+.community-contribute-heading .community-eyebrow {
+  margin-bottom: 9px;
+  font-size: 12px;
+}
+.community-contribute-heading h2 {
+  margin: 0 0 8px;
+  color: #f3f6fa;
+  font-size: clamp(23px, 3vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+.community-contribute-heading > p:last-child {
+  margin: 0;
+  color: #b1bbc6;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.community-contribute-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.community-contribute-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #294e48;
+  border-radius: 20px;
+  background: #040a08;
+}
+.community-contribute-icon {
+  flex: 0 0 42px;
+  width: 42px;
+  margin-bottom: 17px;
+  border-color: #3b6a61;
+  color: #7addca;
+}
+.community-contribute-card .community-project-category {
+  margin: 0 0 8px;
+  color: #9ac9c6;
+  font-size: 13px;
+}
+.community-contribute-card h3 {
+  margin: 0 0 10px;
+  color: #f3f6fa;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
+.community-contribute-card > p:not(.community-project-category) {
+  margin: 0 0 12px;
+  color: #bec6cf;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.community-contribute-card > p.community-contribute-note {
+  margin-bottom: 20px;
+  color: #9aa7b2;
+  font-size: 13px;
+}
+.community-contribute-card .community-contribute-action {
+  align-self: stretch;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  color: #a4e5d6;
+  text-align: left;
+}
+.community-contribute-action > span[aria-hidden] {
+  flex: none;
+  font-size: 18px;
+}
+.community-contribute-footnote {
+  margin: 12px 0 0;
+  color: #9aa7b2;
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media (max-width: 600px) {
+  .community-contribute { margin-top: 28px; }
+  .community-contribute-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .community-contribute-card { padding: 20px; }
+}
